@@ -150,15 +150,6 @@ body {
     @apply relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-12 items-center grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)];
 }
 
-/* A phone's nav has room for the links and the donate button, not
-   the shields.io star and Discord badges as well; the docs and the
-   footer link to both. */
-@media (max-width: 639px) {
-    body > nav div:has(> a > img.badge-dark) {
-        display: none;
-    }
-}
-
 .fx-hero-copy {
     @apply text-center lg:text-left;
 }
