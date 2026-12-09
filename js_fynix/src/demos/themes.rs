@@ -1,6 +1,6 @@
 //! One view, three themes.
 
-use fynix::{Motion, ScopedExt, View};
+use fynix::{ScopedExt, View};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
@@ -25,7 +25,7 @@ fn card<T: Theme>() -> impl View<Web, T> {
         .justify(Justify::End),
     ))
     .rules(panel)
-    .transition(Motion::Interact)
+    .transition(T::interact)
 }
 
 /// The same card under three themes.

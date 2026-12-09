@@ -3,7 +3,7 @@
 
 #tola-meta((
   title: "Views",
-  summary: "Elements, composites and wrappers; keyed and each for structure that changes; and transitions that animate it.",
+  summary: "Elements, composites and wrappers, keyed and each for dynamic structure, and transitions.",
   layout: "docs",
 ))
 
@@ -11,24 +11,23 @@
 
 A view is a struct that owns its props. There are three kinds:
 
-- *Elements* are one node each, written by the backend: `Label`,
-  `Frame`, `Icon`.
-- *Composites* are built out of other views: `row`, `column`,
-  `button`, `foldable`. Their parts are ordinary views, so ordinary
-  rules reach them.
-- *Wrappers* add something to any view: `.when(..)`,
+- *Elements* map to one node each, and the backend writes their props:
+  `Label`, `Frame`, `Icon`.
+- *Composites* are built from other views: `row`, `column`, `button`,
+  `foldable`. Their parts are ordinary views, so rules apply to them.
+- *Wrappers* add behaviour to any view: `.when(..)`,
   `.transition(..)`, `.rules(..)`, `.on_activate(..)`.
 
-So a set rule for `Label` reaches the label inside a `button` the same
-way it reaches one on its own.
+A set rule for `Label` therefore applies to the label inside a
+`button` the same way it applies to a standalone label.
 
-== Changing Structure
+== Dynamic Structure
 
-Most of a tree stays put, and only its props change. `keyed` and `each`
-build and drop parts of the tree as the world changes, and keep every
-view whose key stays.
+Most of a tree is fixed, and only its props change. `keyed` and `each`
+build and drop subtrees as the world changes, and keep every view whose
+key is unchanged.
 
-`keyed` builds a view again when its key changes:
+`keyed` rebuilds its view when the key changes:
 
 ```rust
 keyed(resource::<Screen, _>(|screen| *screen), |screen| {
@@ -40,19 +39,26 @@ keyed(resource::<Screen, _>(|screen| *screen), |screen| {
 .within(column(()))
 ```
 
-`each` builds one view per item, keyed by the function in the middle:
+`each` builds one view per item. The second argument returns each
+item's key:
 
 ```rust
 each(
     resource::<Rows, _>(|rows| rows.ids.clone()),
     |id| *id,
-    |id| label(format!("Row {id}")).boxed(),
+    |id| {
+        label(format!("Row {id}"))
+            .appear(hidden)
+            .transition(MyTheme::expand)
+            .boxed()
+    },
 )
+.presence(MyTheme::expand)
 .within(column(()).gap(4.0))
 ```
 
-A row whose id stays keeps its node, so a transition under way on it
-survives a reorder.
+A row whose key is unchanged keeps its node, so a transition in
+progress on it continues across a reorder.
 
 #live-demo(
   "each-demo",
@@ -62,15 +68,17 @@ survives a reorder.
 
 == Transitions
 
-Add `.transition(..)` to a view and its changes animate over a curve
+`.transition(..)` interpolates a view's prop changes over a `Curve`
 from the theme's `MotionTokens`.
 
-When `keyed` or `each` drops a view, the old view fades out and its
-space collapses. A new view's space expands first, and then it fades
-in.
+By default, `keyed` and `each` swap views immediately.
+`.presence(..)` animates the space their children occupy. With
+children that use `.appear(hidden)` and a transition, a removed view
+fades out before its space collapses, and an added view's space
+expands before it fades in.
 
 == Reduced Motion
 
-`Tick::reduced_motion` skips every step: transitions finish at once,
-and views come in and leave without fading or resizing. In Bevy Fynix,
+`Tick::reduced_motion` disables animation: transitions complete
+immediately, and views enter and leave without fading or resizing. In Bevy Fynix,
 the `ReducedMotion` resource sets it.

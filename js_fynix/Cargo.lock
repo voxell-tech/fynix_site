@@ -58,9 +58,9 @@ dependencies = [
 
 [[package]]
 name = "fynix"
-version = "0.0.2"
+version = "0.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc1d73b9e22ed523e6422eeb7be8ff4d2b78447007254a2a0dae7275696c080e"
+checksum = "16f793bffaa05494e865c39a83c69adc55f7712ccae20e22e74eb8d712d81a8c"
 dependencies = [
  "fynix_macros",
  "hashbrown 0.17.1",
@@ -71,9 +71,9 @@ dependencies = [
 
 [[package]]
 name = "fynix_macros"
-version = "0.0.2"
+version = "0.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69d4364ce5fc0e5d433c33d845a4b942576265c59bb73fe2482a82c4dcc8bb52"
+checksum = "00fefa331eac255ff2f0b25a166f96908ca75b3c2e2296734df2f88a69a0e46f"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -168,9 +168,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "motiongfx_interp"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8164e608c4c02436e77d999d9359bd6ec4e080694b71d031bba08c16485a9f0"
+checksum = "02f2a5291f99e58f18440e1129ccb7d73e55f31a708755bf24790ed98ebf30cd"
 dependencies = [
  "libm",
 ]

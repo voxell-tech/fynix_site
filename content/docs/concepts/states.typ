@@ -3,14 +3,15 @@
 
 #tola-meta((
   title: "State Rules",
-  summary: "A state rule holds only while its view is in a state, such as hovered or pressed, and reaches every view under it.",
+  summary: "A state rule applies only while its view is in a state, such as hovered or pressed, and its rules apply to every view built under it.",
   layout: "docs",
 ))
 
 = State Rules
 
-A state rule holds only while its view is in a state, such as hovered.
-Rules set inside it reach every view under that view.
+A state rule applies only while its view is in a state, such as
+hovered. The rules declared inside it apply to every view built under
+that view.
 
 #live-demo(
   "states-demo",
@@ -64,9 +65,9 @@ impl Condition<Toy> for Hovered {
 == States in Bevy
 
 Bevy Fynix's states are components: `Hovered`, `Pressed`, `Focused`,
-`Dragging`, `Entering` and `Leaving`, and any component of your own
-works too. `.when::<S, _>(..)` holds while the view's root has the
-component `S`.
+`Dragging`, `Entering` and `Leaving`. Any `Component` type can be used
+as a state. `.when::<S, _>(..)` applies while the view's root entity
+has the component `S`.
 
 ```rust
 button(label("Save"))
@@ -74,19 +75,25 @@ button(label("Save"))
     .when::<Hovered, _>(|cx: &mut Cx<Bevy, MyTheme>| {
         cx.set::<Label>(|l, _| l.tone(Tone::Accent));
     })
-    .transition(Motion::Interact)
+    .transition(MyTheme::interact)
 ```
 
-On the root, a state rule beats its call site. On a view under it, it
-only fills what that view's call site left unset.
+On the root node, a state rule overrides the call site. On
+descendants, it only fills props their call sites left unset.
 
-== Coming In and Going Out
+== Entering and Leaving
 
-`.appear(away)` uses `Entering` and `Leaving` to animate a view into
-the tree from the look `away` sets, and back out to it. `hidden` is a
-ready-made `away`: every element transparent and the root scaled down a
-little. It needs a transition to move.
+`.appear(away)` applies the rule bundle `away` while the view has
+`Entering` or `Leaving`. Bevy Fynix's `hidden` bundle sets every
+element's opacity to 0 and keeps its size.
+
+`appear` needs a transition to animate. A view only animates out when
+the enclosing `keyed` or `each` has `.presence(..)`. Without it, the
+view is despawned immediately.
 
 ```rust
-line(name).appear::<MyTheme>(hidden).transition(Motion::Expand)
+line(name).appear(hidden).transition(MyTheme::expand)
 ```
+
+See #link("/docs/concepts/views/")[Views] for `keyed`, `each` and
+`.presence(..)`.

@@ -1,5 +1,5 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/visuals.typ": ladder, pieces
+#import "/components/visuals.typ": pieces
 
 #tola-meta((
   title: "Building a UI Framework",
@@ -24,7 +24,8 @@ A framework on top of it fills in five things, and
 ))
 
 + *A backend*, which says what a world and a node are. `spawn`,
-  `despawn` and `reorder` are required. `on_mount`, `leave`, `hold`,
+  `despawn` and `reorder` are required. The backend receives the
+  element’s type when it spawns a node. `on_mount`, `leave`, `hold`,
   `collapse` and `release` have empty defaults. Cleanup, input
   blocking and the animation of a view's space go there: a dropped
   view is `leave`d, then `collapse`d from 0 to 1, and a new one is
@@ -33,8 +34,8 @@ A framework on top of it fills in five things, and
 + *Elements*. For each prop you say how its value is written to a node
   (`Patch`), and optionally its default from the theme. See
   #link("/docs/concepts/elements/")[Elements].
-+ *Token traits*. Elements and composites bound themselves on the
-  tokens they read, and your framework's users bring their own themes.
++ *Token traits*. Elements and composites declare trait bounds on the
+  tokens they read, and the framework's users provide their own themes.
   See #link("/docs/concepts/themes/")[Tokens and Themes].
 + *States*, which implement `Condition`: whether the state holds on a
   node, and a request to the backend to report the node to
@@ -49,14 +50,14 @@ used in, so a framework re-exports them from its own root.
 == All Five in One File
 
 ```rust
+use core::any::TypeId;
 use core::time::Duration;
 
 // `#[element]` finds these at the root of the crate it is used in,
 // so a framework re-exports them from its own root.
 use fynix::{
-    Backend, Condition, Curve, Cx, Element, Motion, MotionTokens,
-    Mounted, Patch, Prop, ScopedExt, Slot, Styled, Tick, View,
-    ViewExt, element, styled,
+    Backend, Condition, Curve, Cx, Element, Mounted, Patch, Prop,
+    ScopedExt, Slot, Styled, Tick, View, ViewExt, element, styled,
 };
 
 // 1. A backend.
@@ -80,7 +81,11 @@ impl Backend for Toy {
     type World = World;
     type Node = usize;
 
-    fn spawn(world: &mut World, parent: Option<usize>) -> usize {
+    fn spawn(
+        world: &mut World,
+        parent: Option<usize>,
+        _kind: Option<TypeId>,
+    ) -> usize {
         let node = world.nodes.len();
         world.nodes.push(Node {
             parent,
@@ -161,15 +166,6 @@ struct Warm;
 impl TextTokens for Warm {
     fn body_size(&self) -> f32 {
         14.0
-    }
-}
-
-impl MotionTokens for Warm {
-    fn motion(&self, _: Motion) -> Curve {
-        Curve {
-            duration: Duration::from_millis(100),
-            ease: |t| t,
-        }
     }
 }
 

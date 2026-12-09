@@ -1,12 +1,12 @@
-//! Buttons whose looks hold while hovered and pressed.
+//! Buttons with state rules for hovered and pressed.
 
-use fynix::{Cx, Motion, ScopedExt, View};
+use fynix::{Cx, ScopedExt, View};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
 use crate::backend::{Hovered, Pressed, Web};
 use crate::elements::{Frame, FrameProps, Label, Tone, label};
-use crate::tokens::{Monokai, SurfaceTokens};
+use crate::tokens::{Monokai, MotionTokens, SurfaceTokens};
 use crate::ui::{Ui, delta};
 use crate::views::{button, danger, ghost, primary, row};
 
@@ -16,7 +16,7 @@ fn buttons() -> impl View<Web, Monokai> {
         button(label("Cancel")).rules(ghost),
         button(label("Save")).rules(primary),
         button(label("Delete")).rules(danger),
-        // A look of its own, written in place.
+        // Inline state rules instead of a bundle.
         button(label("Hover me"))
             .when_in::<Hovered, _>(|cx: &mut Cx<Web, Monokai>| {
                 cx.root(|cx| {
@@ -31,7 +31,7 @@ fn buttons() -> impl View<Web, Monokai> {
             }),
     ))
     .gap(12.0)
-    .transition(Motion::Interact)
+    .transition(Monokai::interact)
 }
 // snippet:end
 

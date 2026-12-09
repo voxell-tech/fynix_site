@@ -8,9 +8,7 @@
 use core::time::Duration;
 use std::sync::{Arc, Mutex};
 
-use fynix::{
-    Curve, Cx, Motion, MotionTokens, ScopedExt, Signal, View,
-};
+use fynix::{Curve, Cx, ScopedExt, Signal, View};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
@@ -19,7 +17,8 @@ use crate::elements::{
     Align, Color, Frame, FrameProps, Justify, Pad, Tone, frame, label,
 };
 use crate::tokens::{
-    Candy, Monokai, Paper, SpacingTokens, SurfaceTokens, TextTokens,
+    Candy, Monokai, MotionTokens, Paper, SpacingTokens,
+    SurfaceTokens, TextTokens,
 };
 use crate::ui::{Ui, delta};
 use crate::views::{Button, ClickExt, button, column, row};
@@ -151,7 +150,7 @@ impl SpacingTokens for Live {
 impl MotionTokens for Live {
     /// One unhurried glide for everything, so a whole restyle and a
     /// hover move alike.
-    fn motion(&self, _: Motion) -> Curve {
+    fn interact(&self) -> Curve {
         Curve {
             duration: Duration::from_millis(320),
             ease: |t| 1.0 - (1.0 - t).powi(3),
@@ -368,7 +367,7 @@ impl HeroDemo {
         ui.mount(
             column((card(), controls()))
                 .gap(14.0)
-                .transition(Motion::Interact),
+                .transition(Live::interact),
         );
         HeroDemo {
             ui,

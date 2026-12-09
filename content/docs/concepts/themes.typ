@@ -3,16 +3,16 @@
 
 #tola-meta((
   title: "Tokens and Themes",
-  summary: "A token trait is all a view knows about a theme, so swapping the theme restyles every view that reads it.",
+  summary: "Views read a theme only through token traits, so replacing the theme restyles every view that reads them.",
   layout: "docs",
 ))
 
 = Tokens and Themes
 
-A token trait, like `TextTokens` on #link("/docs/concepts/elements/")[Elements],
-is all a view knows about a theme. A theme is any type that implements
-the token traits its views read, so swapping the theme restyles every
-view that reads it.
+Views read a theme only through token traits, such as `TextTokens` on
+#link("/docs/concepts/elements/")[Elements]. A theme is any type that
+implements the token traits its views read, so replacing the theme
+restyles every view that reads them.
 
 #live-demo(
   "themes-demo",
@@ -36,38 +36,48 @@ fn main() {
 }
 ```
 
-== Ask for Roles
+== Roles
 
-A token names a role: `Tone::Dim` for secondary text, `theme.hover()`
-for a hovered surface. A view that only says which role it plays looks
-right under every theme.
+A token names a role rather than a value: `Tone::Dim` for secondary
+text, `theme.hover()` for a hovered surface. A view that requests
+roles renders correctly under any theme.
 
 Bevy Fynix's views read four token traits:
 
 - `TextTokens`: text colours by `Tone`, and the body and small sizes.
 - `SurfaceTokens`: fills for surfaces, hovers, panels and the accent.
 - `SpacingTokens`: gaps, row heights and corner radii.
-- `MotionTokens`: the `Curve` for each kind of `Motion`.
+- `MotionTokens`: curves for interactions and layout changes.
 
-Many tokens have defaults built from others, so a theme implements only
-the few without one. #link("/docs/bevy/")[Bevy Fynix] shows a whole
+Many token methods have default implementations derived from other
+tokens, so a theme only implements the methods without one. #link("/docs/bevy/")[Bevy Fynix] shows a whole
 theme.
 
-== Motion Is a Token Too
+== Motion Tokens
 
-How long a transition takes and how it eases come from the theme's
-`MotionTokens`.
+A transition takes a function that selects a `Curve` from the theme.
+Bevy Fynix's `MotionTokens` defines `interact`, for hover and press
+feedback, and `expand`, for opening and closing. Custom token traits
+can define more curves.
 
 ```rust
-impl MotionTokens for Warm {
-    fn motion(&self, _: Motion) -> Curve {
+impl MotionTokens for MyTheme {
+    fn interact(&self) -> Curve {
         Curve {
-            duration: Duration::from_millis(100),
+            duration: Duration::from_millis(180),
+            ease: |t| t,
+        }
+    }
+
+    fn expand(&self) -> Curve {
+        Curve {
+            duration: Duration::from_millis(280),
             ease: |t| t,
         }
     }
 }
 ```
 
-`Motion::Interact` is for answering the pointer, such as a hover or a
-press, and `Motion::Expand` is for something opening or growing.
+Use `.transition(MyTheme::interact)` to animate prop changes, and
+`.presence(MyTheme::expand)` on `keyed` or `each` to animate children
+entering and leaving.

@@ -1,30 +1,32 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/visuals.typ": ladder, pieces
+#import "/components/visuals.typ": ladder
 
 #tola-meta((
   title: "Styling",
-  summary: "How theming, looks and state rules stay apart, the order every styling layer is applied in, and building a look of your own.",
+  summary: "How themes, styles and state rules divide the work, the precedence of every styling layer, and custom styles built with Style.",
   layout: "docs",
 ))
 
 = Styling
 
-Three things decide how a view looks, and they stay apart:
+Three mechanisms control how a view is drawn, each with its own job:
 
-- *Theming* says what the colours, sizes and curves of an app are. A
-  theme implements token traits. Views and styles ask for a role
-  (`Tone::Dim`, `theme.hover()`), never a raw colour, so changing the
-  theme restyles everything.
-- *Styling* says which looks a view comes in: ghost, icon, primary. A
-  look is a rule bundle, applied with `.rules(..)`. It is made of set
-  rules, which restyle every `Frame`, `Label` or `Icon` built under it,
-  with `cx.root(..)` keeping a rule to the view's root.
-- *State rules* say what a look does while the pointer is on the view,
-  while a button is down on it, or while any component of your own is
-  on it: `.when::<Hovered, _>(..)`, `.when::<Pressed, _>(..)`.
-  `.transition(Motion::Interact)` makes the change glide.
+- *Themes* provide values. A theme implements token traits, and views
+  request a role (`Tone::Dim`, `theme.hover()`) instead of a concrete
+  colour, so replacing the theme restyles every view.
+- *Styles* are rule bundles applied with `.rules(..)`. A bundle is a
+  function over `Cx` that declares set rules for the `Frame`, `Label`,
+  `Icon` and other elements built under the view. `cx.root(..)` limits
+  a rule to the view's root node.
+- *State rules* apply while the view's root has a state component:
+  `.when::<Hovered, _>(..)`, `.when::<Pressed, _>(..)`, or any
+  `Component` type. `.transition(MyTheme::interact)` interpolates the
+  props they change over a `Curve`.
 
-== Layers
+== Precedence
+
+Layers apply in this order, and each one overrides the layers before
+it:
 
 #ladder((
   ([View default], [a theme token]),
@@ -35,15 +37,16 @@ Three things decide how a view looks, and they stay apart:
   ([State rules on the node itself], [`label("x").when::<Hovered, _>(..)`]),
 ))
 
-Show rules then transform the result. Of several state rules on one
-node, the one in the outer scope wins, and within one scope the one
-written later.
+Show rules run after set rules. They receive the element with its set
+rules applied and can replace it with another view. When several state
+rules on one node set the same prop, the rule from the outer scope
+wins, and within one scope the later rule wins.
 
-== Button Looks
+== Button Styles
 
-Bevy Fynix's buttons ship with their looks as bundles. Each sets a
-resting, a hovered and a pressed look from the theme, and glides
-between them:
+Bevy Fynix provides its button styles as rule bundles. Each one sets
+resting, hovered and pressed props from the theme's tokens and
+transitions between them over `MotionTokens::interact`.
 
 ```rust
 button(label("Cancel")).rules(ghost);
@@ -53,11 +56,23 @@ button(label("Delete")).rules(danger);
 button(row((icon(tag), label("Tag")))).rules(tint);
 ```
 
-== A Look of Your Own
+#table(
+  columns: 2,
+  table.header([Bundle], [Effect]),
+  [`ghost`], [No surface until hovered, then the hover fill.],
+  [`tint`], [No surface. Content turns `Tone::Accent` on hover.],
+  [`icon_button`], [A square, row-high `tint` for one icon.],
+  [`primary`], [Accent fill, content in `Tone::OnAccent`.],
+  [`danger`], [Content in `Tone::Critical` on the usual surfaces.],
+  [`menu_bar`], [No resting surface, the parent's full height, square corners.],
+  [`segment(active)`], [One option in a row. Accent fill while `active`.],
+)
 
-For a look of your own, build a `Style` rather than writing `cx.set`
-closures. It takes colours as closures over the theme, and a nested
-look for each state:
+== Custom Styles
+
+Build a `Style` with `style::<T>()` instead of writing `cx.set`
+closures by hand. Colours are closures over the theme, and each state
+takes a nested `Style`:
 
 ```rust
 let chunky = style::<MyTheme>()
@@ -65,16 +80,23 @@ let chunky = style::<MyTheme>()
     .frame(|f, t| f.radius(t.radius() * 3.0))
     .hovered(|s| s.fill(|t| t.fill()).tone(Tone::Accent))
     .pressed(|s| s.fill(|t| t.pressed()).tone(Tone::Critical))
-    .transition(Motion::Interact);
+    .transition(MyTheme::interact);
 
 button(label("Custom")).rules(chunky.bundle());
 ```
 
-`fill` and `frame` reach the root frame alone, and `tone`, `label` and
-`icon` reach every label and icon in the view. Later steps win, and a
-press shows its hover look unless `pressed` says otherwise.
+- `fill` and `frame` add rules for the root `Frame` only.
+- `tone` sets the tone of every `Label`, `Rich` and `Icon` in the view.
+  `label` and `icon` add any rule for every `Label` or `Icon`.
+- Later steps override earlier ones. Without a `pressed` step, the
+  `hovered` props stay in effect while pressed, so write `pressed`
+  after `hovered`.
 
-Styles join with `then`, and `with(ghost)` starts from a bundle.
-Chained `.rules(a).rules(b)` also works, but as set rules go the inner
-`a` wins over `b` for resting looks, while for state looks the outer
-`b` wins. Use `then` when the order matters.
+== Composing Styles
+
+`a.then(b)` appends the steps of `b` to `a`, so `b` wins where both
+set a prop. `with(ghost)` adds an existing bundle as a step.
+
+Chaining `.rules(a).rules(b)` nests the bundles instead. For resting
+props the inner `a` wins, as set rules do, while for state rules the
+outer `b` wins. Use `then` when the order matters.

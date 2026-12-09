@@ -143,8 +143,20 @@ body {
     transition: --glow-a 0.8s ease, --glow-b 0.8s ease;
 }
 
+/* `minmax(0, 1fr)`, not the implicit `auto` column: an auto column
+   grows to its widest child's content, which pushed the hero past
+   the edge of a phone screen. */
 .fx-hero-inner {
-    @apply relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-12 items-center lg:grid-cols-[1.1fr_1fr];
+    @apply relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-12 items-center grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)];
+}
+
+/* A phone's nav has room for the links and the donate button, not
+   the shields.io star and Discord badges as well; the docs and the
+   footer link to both. */
+@media (max-width: 639px) {
+    body > nav div:has(> a > img.badge-dark) {
+        display: none;
+    }
 }
 
 .fx-hero-copy {
@@ -164,4 +176,33 @@ body {
 
 .fx-hero-hint {
     @apply text-center text-xs text-muted;
+}
+
+/* Rows in the live demos wrap on a narrow screen instead of running
+   out of their box. This is page CSS, not demo code: Bevy Fynix's
+   `Frame` has no wrap prop, so the snippets beside the demos don't
+   show one. */
+[id$="-demo"] .fx-frame[style*="flex-direction: row"] {
+    flex-wrap: wrap;
+}
+
+/* The backend diagram's SVG has a fixed width; keep it inside the
+   page on a phone. */
+.diagram-dark svg,
+.diagram-light svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Docs tables: hairline borders and tighter cells than the shared
+   kit's, so a two-column table fits a phone. */
+table {
+    @apply border border-text/15 text-sm;
+}
+th,
+td {
+    @apply border border-text/15 px-3 py-2 align-top;
+}
+td:first-child code {
+    white-space: nowrap;
 }

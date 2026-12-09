@@ -9,22 +9,22 @@
 
 = Elements
 
-An element is a struct of props that ends up on one node. Each prop
-names the `Patch` that writes it to the node, and `#[element]` writes
-the rest: the unset state, a builder method per prop, and the updates
-when a bound prop changes.
+An element is a struct of props that maps to one node. Each prop
+names the `Patch` that writes it to the node, and `#[element]`
+generates the rest: an `unset()` constructor, one builder method per
+prop, and the updates for bound props.
 
 #pieces((
   ([Props], [A struct, one field per prop.], none),
-  ([`#[element]`], [Writes the builders, defaults and updates.], none),
+  ([`#[element]`], [Generates builders, defaults and updates.], none),
   ([`Patch`], [Writes each value onto the node.], none),
 ))
 
 The examples in these Concepts pages run against a toy backend from
-#link("https://github.com/voxell-tech/fynix/blob/main/crates/fynix/docs/toy.rs")[`docs/toy.rs`]:
+#link("https://github.com/voxell-tech/fynix/blob/v0.0.4/crates/fynix/docs/toy.rs")[`docs/toy.rs`]:
 a flat list of nodes that hold text, and a `Ui` helper that builds
 views and runs a frame. A real backend, such as
-#link("/docs/bevy/")[Bevy Fynix], works the same way.
+#link("/docs/bevy/")[Bevy Fynix], uses the same API.
 
 == Define an Element
 
@@ -50,13 +50,13 @@ fn text(text: impl Into<Prop<World, String>>) -> Text {
 }
 ```
 
-`theme = TextTokens` says which token trait the element reads, so it
-works under any theme that implements it. A prop with a `default` takes
-it from the theme when nothing else sets it.
+`theme = TextTokens` declares the token trait the element reads, so
+it works under any theme that implements it. A prop with a `default`
+reads it from the theme when nothing else sets the prop.
 
-== Write Props to the Node
+== Patches
 
-A `Patch` is how one prop's value reaches the node.
+A `Patch` writes one prop's value to a node.
 
 ```rust
 pub struct WriteText;
@@ -76,7 +76,7 @@ impl Patch<Toy, f32> for WriteSize {
 }
 ```
 
-== Build It
+== Building an Element
 
 ```rust
 // A theme: any type that implements the token traits.
@@ -98,9 +98,9 @@ fn main() {
 
 == Bound Props
 
-A prop can also be bound to the world, and it is read again only when
-its source changes. In Bevy Fynix, `resource` binds a prop to a
-resource:
+A prop can be bound to world state instead of holding a value. A
+bound prop is read again only when its source changes. In Bevy Fynix,
+`resource` binds a prop to a resource:
 
 ```rust
 label(resource::<Clicks, _>(|clicks| {

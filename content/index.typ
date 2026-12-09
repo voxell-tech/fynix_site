@@ -57,14 +57,14 @@
 #showcase(
   "rules",
   "Set and Show Rules",
-  "Set rules fill what the call site left unset. Show rules win over it. Both end with their scope, as in Typst.",
+  "Set rules fill in unset props. Show rules can wrap or replace an element. Both follow the enclosing scope, as in Typst.",
   reverse: true,
 )
 
 #showcase(
   "states",
   "Hover It",
-  [A state rule holds while its view is hovered or pressed, and `.transition(..)` makes the change glide.],
+  [A state rule applies while its view is hovered or pressed, and `.transition(..)` animates the change.],
   caption: [Hover and press the buttons.],
 )
 
@@ -102,8 +102,8 @@
 #ui.feature(
   [Start With Bevy],
   [
-    Labels, frames, buttons in ready-made looks, popups and docking
-    panes, on bevy_ui.
+    Build Bevy 0.20 interfaces with rich text editing, virtual lists,
+    menus and docked panels.
   ],
   reverse: true,
   action: ui.feature-button(

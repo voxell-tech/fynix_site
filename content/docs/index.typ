@@ -20,7 +20,7 @@ backend.
   ui.card(title: [#link("/docs/bevy/")[Bevy Fynix →]])[
     #html.p(class: "text-muted text-sm")[
       For Bevy games and apps. Nodes are entities, and it ships labels,
-      frames, icons, buttons, menus and docking on top of `bevy_ui`.
+      rich text, controls, virtual lists and docking on top of `bevy_ui`.
     ]
   ],
   html.div(
@@ -34,7 +34,7 @@ backend.
   ],
 )
 
-== Then Learn the Concepts
+== Concepts
 
-Once a view is on screen, #link("/docs/concepts/elements/")[Concepts]
-covers how Fynix builds and styles a tree. It holds on every backend.
+#link("/docs/concepts/elements/")[Concepts] covers how Fynix builds
+and styles a tree. It applies to every backend.

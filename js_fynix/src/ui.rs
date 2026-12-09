@@ -42,6 +42,7 @@ impl<T: Theme> Ui<T> {
     /// Runs one frame, `delta` after the last: the pointer, clicks,
     /// `keyed` and `each` rebuilds, then every element's writes.
     pub fn frame(&mut self, delta: Duration, reduced_motion: bool) {
+        self.unmount_despawned();
         let (changed, clicks) = self.world.drain();
         for node in changed {
             self.mounted.mark_dirty(node);
@@ -51,6 +52,7 @@ impl<T: Theme> Ui<T> {
         }
         self.mounted.run_effects(&mut self.world);
         self.mounted.update_structure(&mut self.world, &self.theme);
+        self.unmount_despawned();
         for node in core::mem::take(&mut self.world.dirty) {
             self.mounted.mark_dirty(node);
         }
@@ -64,6 +66,12 @@ impl<T: Theme> Ui<T> {
         );
         for node in self.world.settle() {
             self.mounted.mark_dirty(node);
+        }
+    }
+
+    fn unmount_despawned(&mut self) {
+        for node in self.world.despawned.drain(..) {
+            self.mounted.unmount(node);
         }
     }
 }
