@@ -9,7 +9,11 @@
   // scripts/og-image.typ). Bump `v` whenever the image changes:
   // Discord, X, and others cache preview images by URL, so the same
   // URL keeps showing the old card.
-  og-image: "/images/og.png?v=1",
+  og-image: "/images/og.png?v=2",
+  og-image-alt: "Fynix: a reactive view tree, styled like a Typst document. Hamlet's chat and a permission card, built with it.",
+  // An embed's side on Discord, and a phone's browser bar: Fynix's
+  // accent.
+  theme-color: "#fc9867",
   // The docs sidebar, in reading order: what previous/next walk.
   chapters: (
     (
