@@ -1,6 +1,6 @@
 //! A list whose rows come and go.
 
-use fynix::{Motion, ScopedExt, View, ViewExt, each};
+use fynix::{ScopedExt, View, ViewExt, each};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
@@ -8,7 +8,7 @@ use crate::backend::{Web, resource};
 use crate::elements::{
     Align, Color, FrameProps, Justify, Pad, Tone, frame, label,
 };
-use crate::tokens::Monokai;
+use crate::tokens::{Monokai, MotionTokens};
 use crate::ui::{Ui, delta};
 use crate::views::{
     AppearExt, ClickExt, button, column, hidden, primary, row,
@@ -45,14 +45,15 @@ fn list() -> impl View<Web, Monokai> {
             |id| {
                 item(*id)
                     .appear(hidden)
-                    .transition(Motion::Expand)
+                    .transition(Monokai::expand)
                     .boxed()
             },
         )
+        .presence(Monokai::expand)
         .within(column(()).gap(6.0)),
     ))
     .gap(14.0)
-    .transition(Motion::Interact)
+    .transition(Monokai::interact)
 }
 // snippet:end
 

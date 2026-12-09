@@ -309,8 +309,8 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 297, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_8c1e0d72ad4d2dc1___convert__closures_____invoke___web_sys_7f7fa06ddc1445fa___features__gen_PointerEvent__PointerEvent______true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 331, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_bf25fb57c5fb5fc4___convert__closures_____invoke___web_sys_29c75b986639b7a5___features__gen_PointerEvent__PointerEvent______true_);
             return ret;
         },
         __wbindgen_init_externref_table: function() {
@@ -329,8 +329,8 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen_8c1e0d72ad4d2dc1___convert__closures_____invoke___web_sys_7f7fa06ddc1445fa___features__gen_PointerEvent__PointerEvent______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_8c1e0d72ad4d2dc1___convert__closures_____invoke___web_sys_7f7fa06ddc1445fa___features__gen_PointerEvent__PointerEvent______true_(arg0, arg1, arg2);
+function wasm_bindgen_bf25fb57c5fb5fc4___convert__closures_____invoke___web_sys_29c75b986639b7a5___features__gen_PointerEvent__PointerEvent______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_bf25fb57c5fb5fc4___convert__closures_____invoke___web_sys_29c75b986639b7a5___features__gen_PointerEvent__PointerEvent______true_(arg0, arg1, arg2);
 }
 
 const EachDemoFinalization = (typeof FinalizationRegistry === 'undefined')

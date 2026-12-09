@@ -78,6 +78,7 @@ pub struct World {
     /// Nodes whose state changed during an update, to mark dirty
     /// before the next.
     pub(crate) dirty: Vec<Node>,
+    pub(crate) despawned: Vec<Node>,
     /// Nodes that took `Entering` since the last frame.
     pub(crate) entrances: Vec<Node>,
     pub(crate) clicks: HashMap<Node, Click>,
@@ -95,6 +96,7 @@ impl World {
             next: 0,
             queue: Rc::default(),
             dirty: Vec::new(),
+            despawned: Vec::new(),
             entrances: Vec::new(),
             clicks: HashMap::new(),
             resources: HashMap::new(),
@@ -319,7 +321,11 @@ impl Backend for Web {
     type World = World;
     type Node = Node;
 
-    fn spawn(world: &mut World, parent: Option<Node>) -> Node {
+    fn spawn(
+        world: &mut World,
+        parent: Option<Node>,
+        _kind: Option<TypeId>,
+    ) -> Node {
         let node = world.next;
         world.next += 1;
         let el = world
@@ -362,6 +368,7 @@ impl Backend for Web {
             return;
         };
         data.el.remove();
+        world.despawned.push(node);
         world.clicks.remove(&node);
         if let Some(parent) = data
             .parent
@@ -373,6 +380,7 @@ impl Backend for Web {
         while let Some(child) = stack.pop() {
             world.clicks.remove(&child);
             if let Some(data) = world.nodes.remove(&child) {
+                world.despawned.push(child);
                 stack.extend(data.children);
             }
         }

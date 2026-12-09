@@ -20,7 +20,7 @@
 
 /// The demo's mount point, inside its styled shell.
 #let live-demo(id, script, caption: none) = html.div(
-  class: "flex flex-col gap-2",
+  class: "flex flex-col gap-2 my-6",
 )[
   #html.elem("div", attrs: (
     class: "fynix-demo-shell",

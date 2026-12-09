@@ -5,7 +5,7 @@ use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
 use crate::backend::Web;
-use crate::elements::{Label, Tone, label};
+use crate::elements::{Color, FrameProps, Label, Pad, Tone, label};
 use crate::tokens::Monokai;
 use crate::ui::{Ui, delta};
 use crate::views::{column, panel};
@@ -18,10 +18,20 @@ fn rules(cx: &mut Cx<'_, Web, Monokai>) {
         cx.build(label("A set rule: small and dim"));
         // ...unless its call site says otherwise.
         cx.build(label("The call site wins: big").size(22.0));
-        // A show rule wins over the call site.
-        cx.show::<Label>(|l, _| l.tone(Tone::Accent).bold(true));
+        // A show rule can wrap a label in another view.
+        cx.show::<Label>(|label, _| {
+            AnyView::new(move |cx| {
+                cx.build(
+                    column((label,))
+                        .padding(Pad::new(12.0, 8.0))
+                        .radius(6.0)
+                        .fill(Color::hex(0x403e41)),
+                )
+            })
+        });
         cx.build(
-            label("A show rule wins: accent").tone(Tone::Critical),
+            label("A show rule wraps this label")
+                .tone(Tone::Critical),
         );
     });
     // The scope ended, and its rules with it.

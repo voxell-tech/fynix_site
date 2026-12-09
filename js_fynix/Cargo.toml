@@ -12,7 +12,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # A released version, not a path or git dependency, so the site shows
 # what people can depend on today.
-fynix = "0.0.2"
+fynix = "0.0.4"
 # `#[element]` derives `Lenz`, whose output names this crate.
 lenz = "0.1.0"
 wasm-bindgen = "0.2"

@@ -2,7 +2,7 @@
 
 use core::time::Duration;
 
-use fynix::{Curve, Motion, MotionTokens};
+use fynix::Curve;
 
 use crate::elements::{Color, Tone};
 
@@ -28,6 +28,15 @@ pub trait SpacingTokens {
     fn radius(&self) -> f32;
     /// A button's padding, down. Across is half again.
     fn pad(&self) -> f32;
+}
+
+pub trait MotionTokens {
+    fn interact(&self) -> Curve {
+        Curve {
+            duration: Duration::from_millis(160),
+            ease: ease_out_cubic,
+        }
+    }
 }
 
 /// Every token trait the views here read.
@@ -62,20 +71,6 @@ fn ease_in_out_cubic(t: f32) -> f32 {
         4.0 * t * t * t
     } else {
         1.0 - (-2.0 * t + 2.0).powi(3) / 2.0
-    }
-}
-
-/// Quick for the pointer, slower for things coming and going.
-fn motion(motion: Motion, slow: u64) -> Curve {
-    match motion {
-        Motion::Interact => Curve {
-            duration: Duration::from_millis(160),
-            ease: ease_out_cubic,
-        },
-        Motion::Expand => Curve {
-            duration: Duration::from_millis(slow),
-            ease: ease_in_out_cubic,
-        },
     }
 }
 
@@ -142,9 +137,14 @@ impl SpacingTokens for Monokai {
     }
 }
 
-impl MotionTokens for Monokai {
-    fn motion(&self, kind: Motion) -> Curve {
-        motion(kind, 260)
+impl MotionTokens for Monokai {}
+
+impl Monokai {
+    pub fn expand(&self) -> Curve {
+        Curve {
+            duration: Duration::from_millis(260),
+            ease: ease_in_out_cubic,
+        }
     }
 }
 
@@ -211,11 +211,7 @@ impl SpacingTokens for Paper {
     }
 }
 
-impl MotionTokens for Paper {
-    fn motion(&self, kind: Motion) -> Curve {
-        motion(kind, 220)
-    }
-}
+impl MotionTokens for Paper {}
 
 /// Big, round and sweet.
 pub struct Candy;
@@ -280,8 +276,4 @@ impl SpacingTokens for Candy {
     }
 }
 
-impl MotionTokens for Candy {
-    fn motion(&self, kind: Motion) -> Curve {
-        motion(kind, 320)
-    }
-}
+impl MotionTokens for Candy {}
