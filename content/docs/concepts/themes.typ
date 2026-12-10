@@ -59,7 +59,7 @@ There are also status tones, such as `Success`, `Warning` and `Info`.
 == Views for any theme
 
 `MyTheme` in a signature ties a view to one theme. To accept any, make
-it generic. Name the bounds once, as `AppTheme` does above:
+it generic. `AppTheme`, from the example above, names the bounds once:
 
 #region("/examples/snippets/card.rs", "bound")
 

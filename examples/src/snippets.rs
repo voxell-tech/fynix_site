@@ -77,9 +77,10 @@ snippets! {
     hover: save(), |_| {};
     justify: column((justified(),)).width(px(300.0)), |_| {};
     looks: looks(), |_| {};
-    meter: meter(), |w| w.insert_resource(Volume(60.0));
+    meter: volume(), |w| w.insert_resource(Volume(60.0));
+    presence: details(), |w| w.insert_resource(Shown(true));
     notice: notice(), |_| {};
-    rows: rows(), |w| w.insert_resource(Rows {
+    rows: layers(), |w| w.insert_resource(Layers {
         ids: vec![1, 2, 3],
         next: 4,
     });

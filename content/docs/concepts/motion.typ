@@ -15,7 +15,7 @@
 `.transition(curve)` animates prop changes in a view and everything
 under it. The curve comes from the theme.
 
-#example("curves")
+#example("curves", caption: [Left to right: no transition, `interact`, `expand`.])
 
 #table(
   columns: 2,
@@ -33,7 +33,7 @@ Two calls animate a view that `keyed` or `each` adds or removes.
 `.presence(curve)` on the list animates the space. `.appear(hidden)` on
 the view fades it.
 
-#example("rows")
+#example("presence")
 
 They run one after the other:
 

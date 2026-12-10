@@ -1,4 +1,5 @@
 // snippet:start
+// `AppTheme` is the four token traits in one, see below.
 fn card<T: AppTheme>() -> impl View<Bevy, T> {
     column((
         label("Deploy to production").bold(true),
