@@ -29,8 +29,9 @@
   // An embed's side on Discord, and a phone's browser bar: Fynix's
   // accent.
   theme-color: "#fc9867",
-  // The kit links /favicon.ico (the logo on a black square,
-  // assets/favicon/); this is the same for a home screen.
+  // The kit links /favicon.ico (the logo, in assets/favicon/); this is
+  // the logo on black for a home screen, where iOS fills in anything
+  // transparent anyway.
   // `html.link` takes only the standard `rel`s, so a plain element.
   head: html.elem("link", attrs: (
     rel: "apple-touch-icon",

@@ -10,6 +10,12 @@
 // - Hovering shows a few of its Bézier handles. Drag one and the
 //   curve follows; let go and it springs back.
 //
+// Each swatch is its own layer, and everything it does by itself is a
+// CSS transform on those. Redrawing a curve every frame would be
+// simpler, but browsers draw a line's edge in steps of a fraction of a
+// pixel, and a slow drift shows them; moving a drawn layer has none.
+// The curves are only redrawn while a drag bends them.
+//
 // The colours are `--bird-0` to `--bird-3` (tailwind.css). Reduced
 // motion keeps the bird still and the handles draggable.
 
@@ -17,6 +23,8 @@ const NS = "http://www.w3.org/2000/svg";
 // Degrees from one swatch to the next, and the whole bird's tilt.
 const STEP = 29;
 const TILT = -8;
+// The drawing's box, as an SVG viewBox.
+const [LEFT, TOP, WIDTH, HEIGHT] = [-108, -120, 170, 156];
 // How far down, in the drawing's units, hides it behind the card.
 const DOWN = 150;
 
@@ -74,16 +82,25 @@ function mount(root) {
   const listening = new AbortController();
   const { signal } = listening;
 
-  const svg = el("svg", { viewBox: "-108 -120 170 156", "aria-hidden": "true" });
-  root.replaceChildren(svg);
-  // What floats up and down.
-  const bird = el("g", {}, svg);
-  // Back to front: the last flame first, the body on top.
-  const paths = [];
+  // What floats up and down, and in it a layer for each swatch, back to
+  // front: the last flame first, the body on top.
+  const bird = document.createElement("div");
+  bird.className = "fx-bird-float";
+  root.replaceChildren(bird);
+  const layer = () => el("svg", {
+    viewBox: `${LEFT} ${TOP} ${WIDTH} ${HEIGHT}`,
+    "aria-hidden": "true",
+  }, bird);
+  const swatches = [];
   for (let i = SHAPES.length - 1; i >= 0; i--) {
-    paths[i] = el("path", { class: "fx-bird-swatch", style: `--c: var(--bird-${i})` }, bird);
+    const svg = layer();
+    svg.classList.add("fx-bird-layer");
+    const path = el("path", { class: "fx-bird-swatch", style: `--c: var(--bird-${i})` }, svg);
+    swatches[i] = { svg, path };
   }
-  const eye = el("ellipse", { class: "fx-bird-eye", rx: 7, ry: 7 }, bird);
+  // The eye and the handles, over all of them.
+  const svg = layer();
+  const eye = el("ellipse", { class: "fx-bird-eye", rx: 7, ry: 7 }, svg);
 
   // Every point's offset from where it belongs: what dragging moves.
   const offsets = SHAPES.map((shape) =>
@@ -94,13 +111,15 @@ function mount(root) {
   const duck = { x: reduced.matches ? 0 : DOWN, v: 0 };
   // Out of sight until there's a card to hide behind.
   let up = reduced.matches;
-  if (!up) svg.style.visibility = "hidden";
+  if (!up) bird.style.visibility = "hidden";
   const lean = { x: 0, v: 0 };
   // How much it floats: less under the pointer, to keep the handles
   // easy to catch.
   const float = { x: 1, v: 0 };
   let floatTarget = 1;
   const look = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
+  // Which swatches' curves need drawing: at first, all of them.
+  const bent = SHAPES.map(() => true);
   let target = up ? 1 : 0;
   let leanTarget = 0;
   let gaze = [0, 0];
@@ -109,55 +128,47 @@ function mount(root) {
   let time = 0;
   let drag = null;
 
-  const angle = (i) => TILT + i * (STEP + lean.x) * open.x;
+  // Each swatch sways on its own beat, the body least.
+  const sway = (i) =>
+    reduced.matches ? 0 : Math.sin(time * 1.15 + i * 0.8) * (0.5 + i * 0.75);
+  const angle = (i) => TILT + i * (STEP + lean.x) * open.x + sway(i);
 
   // Point `p` of swatch `i`, in the swatch's own frame.
   function local(i, p) {
     const [x, y] = SHAPES[i][p];
     const o = offsets[i][p];
-    let dx = o.x.x;
-    let dy = o.y.x;
-    if (!reduced.matches) {
-      // The tips flicker, each on its own beat, the body's tail least.
-      const tip = i ? 3 : 6;
-      const d = Math.abs(p - tip);
-      if (d <= 1) {
-        const k = (i ? 1 + i * 0.25 : 0.6) * (d ? 0.5 : 1);
-        dx += Math.sin(time * 2.1 + i * 1.3) * 1.5 * k;
-        dy += Math.sin(time * 1.5 + i * 0.9) * 2.6 * k;
-      }
-    }
-    return [x + dx, y + dy];
+    return [x + o.x.x, y + o.y.x];
   }
   const place = (i, p) => rotate(local(i, p), angle(i));
 
   // ---- Handles ----
 
-  const layer = el("g", { class: "fx-bird-grips" }, bird);
+  const handles = el("g", { class: "fx-bird-grips" }, svg);
   const grips = [];
   for (const [i, node] of GRIPS) {
     const sides = [(node + 11) % 12, (node + 1) % 12];
     for (const p of sides) {
-      const line = el("line", { class: "fx-bird-line" }, layer);
-      const dot = el("circle", { class: "fx-bird-dot", r: 1.9 }, layer);
-      const hit = el("circle", { class: "fx-bird-hit", r: 6.5 }, layer);
+      const line = el("line", { class: "fx-bird-line" }, handles);
+      const dot = el("circle", { class: "fx-bird-dot", r: 1.9 }, handles);
+      const hit = el("circle", { class: "fx-bird-hit", r: 6.5 }, handles);
       grips.push({ i, p, node, line, dot, hit });
     }
-    const dot = el("rect", { class: "fx-bird-dot", width: 4.4, height: 4.4 }, layer);
-    const hit = el("circle", { class: "fx-bird-hit", r: 6.5 }, layer);
+    const dot = el("rect", { class: "fx-bird-dot", width: 4.4, height: 4.4 }, handles);
+    const hit = el("circle", { class: "fx-bird-hit", r: 6.5 }, handles);
     grips.push({ i, p: node, node, sides, dot, hit });
   }
 
   // The pointer, in swatch `i`'s frame.
   function locate(event, i) {
-    const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(
-      bird.getScreenCTM().inverse(),
-    );
-    return rotate([at.x, at.y], -angle(i));
+    const box = svg.getBoundingClientRect();
+    const x = LEFT + ((event.clientX - box.left) / box.width) * WIDTH;
+    const y = TOP + ((event.clientY - box.top) / box.height) * HEIGHT;
+    return rotate([x, y], -angle(i));
   }
 
   function shift(i, p, dx, dy) {
     const o = offsets[i][p];
+    bent[i] = true;
     o.x.x += dx;
     o.y.x += dy;
     o.x.v = o.y.v = 0;
@@ -192,6 +203,7 @@ function mount(root) {
       root.classList.remove("is-dragging");
       if (reduced.matches) {
         for (const o of offsets.flat()) o.x.x = o.y.x = 0;
+        bent.fill(true);
         draw();
       }
     };
@@ -246,8 +258,10 @@ function mount(root) {
   const n = (v) => v.toFixed(2);
 
   function draw() {
-    paths.forEach((path, i) => {
-      const at = SHAPES[i].map((_, p) => place(i, p));
+    swatches.forEach(({ svg, path }, i) => {
+      svg.style.transform = `rotate(${angle(i).toFixed(3)}deg)`;
+      if (!bent[i]) return;
+      const at = SHAPES[i].map((_, p) => local(i, p));
       let d = `M${n(at[0][0])} ${n(at[0][1])}`;
       for (let k = 0; k < 12; k += 3) {
         d += "C" + [at[k + 1], at[k + 2], at[(k + 3) % 12]]
@@ -255,6 +269,9 @@ function mount(root) {
           .join(" ");
       }
       path.setAttribute("d", d + "Z");
+      bent[i] = offsets[i].some(({ x, y }) =>
+        [x.x, x.v, y.x, y.v].some((value) => Math.abs(value) > 0.02),
+      );
     });
     for (const { i, p, node, line, dot, hit } of grips) {
       const [x, y] = place(i, p);
@@ -276,7 +293,7 @@ function mount(root) {
     // Only ever up from where it sits, so the eye stays clear of the
     // card.
     const bob = reduced.matches ? 0 : duck.x - (1 + Math.sin(time * 1.3)) * 4.5 * float.x;
-    bird.setAttribute("transform", `translate(0 ${n(bob)})`);
+    bird.style.transform = `translateY(${((bob / HEIGHT) * 100).toFixed(3)}%)`;
     eye.setAttribute("cx", n(look.x.x));
     eye.setAttribute("cy", n(look.y.x));
     eye.setAttribute("ry", n(7 * (1 - blink * 0.88)));
@@ -289,13 +306,13 @@ function mount(root) {
   function tick(now) {
     frame = 0;
     if (!svg.isConnected) return stop();
-    let dt = Math.min(0.05, (now - last) / 1000);
+    let dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     time += dt;
     if (!up && (card?.firstElementChild || time > 4)) {
       up = true;
       target = 1;
-      svg.style.visibility = "";
+      bird.style.visibility = "";
     }
     nextBlink -= dt;
     if (nextBlink < 0) nextBlink = 2.5 + Math.random() * 3.5;

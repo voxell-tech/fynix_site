@@ -257,8 +257,18 @@ body {
         --w: 16rem;
     }
 }
+.fx-bird-float {
+    @apply absolute inset-0;
+    will-change: transform;
+}
 .fx-bird svg {
-    @apply block w-full h-full overflow-visible;
+    @apply absolute inset-0 w-full h-full overflow-visible;
+}
+/* A swatch, turning on the eye: 0,0 in its viewBox. */
+.fx-bird-layer {
+    @apply pointer-events-none;
+    transform-origin: 63.529% 76.923%;
+    will-change: transform;
 }
 .fx-bird-swatch {
     fill: color-mix(in srgb, var(--c) 18%, transparent);
