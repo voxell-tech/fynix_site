@@ -264,7 +264,8 @@ body {
 .fx-bird svg {
     @apply absolute inset-0 w-full h-full overflow-visible;
 }
-/* A swatch, turning on the eye: 0,0 in its viewBox. */
+/* A part of the bird with a layer to itself, so that moving it doesn't
+   redraw it. A swatch's turns on the eye: 0,0 in its viewBox. */
 .fx-bird-layer {
     @apply pointer-events-none;
     transform-origin: 63.529% 76.923%;
@@ -304,6 +305,7 @@ body {
 }
 .fx-bird-hit {
     fill: transparent;
+    pointer-events: auto;
     cursor: grab;
     touch-action: none;
 }

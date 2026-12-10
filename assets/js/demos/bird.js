@@ -10,11 +10,12 @@
 // - Hovering shows a few of its Bézier handles. Drag one and the
 //   curve follows; let go and it springs back.
 //
-// Each swatch is its own layer, and everything it does by itself is a
-// CSS transform on those. Redrawing a curve every frame would be
+// Each swatch is its own layer, as are the eye and the handles, and
+// everything they do by themselves is a CSS transform on those. Redrawing a curve every frame would be
 // simpler, but browsers draw a line's edge in steps of a fraction of a
 // pixel, and a slow drift shows them; moving a drawn layer has none.
-// The curves are only redrawn while a drag bends them.
+// The curves are only redrawn while a drag bends them, and the eye for
+// a blink.
 //
 // The colours are `--bird-0` to `--bird-3` (tailwind.css). Reduced
 // motion keeps the bird still and the handles draggable.
@@ -88,19 +89,20 @@ function mount(root) {
   bird.className = "fx-bird-float";
   root.replaceChildren(bird);
   const layer = () => el("svg", {
+    class: "fx-bird-layer",
     viewBox: `${LEFT} ${TOP} ${WIDTH} ${HEIGHT}`,
     "aria-hidden": "true",
   }, bird);
   const swatches = [];
   for (let i = SHAPES.length - 1; i >= 0; i--) {
     const svg = layer();
-    svg.classList.add("fx-bird-layer");
     const path = el("path", { class: "fx-bird-swatch", style: `--c: var(--bird-${i})` }, svg);
     swatches[i] = { svg, path };
   }
-  // The eye and the handles, over all of them.
+  // Over all of them, the eye, then the handles.
+  const eyeLayer = layer();
+  const eye = el("ellipse", { class: "fx-bird-eye", rx: 7, ry: 7 }, eyeLayer);
   const svg = layer();
-  const eye = el("ellipse", { class: "fx-bird-eye", rx: 7, ry: 7 }, svg);
 
   // Every point's offset from where it belongs: what dragging moves.
   const offsets = SHAPES.map((shape) =>
@@ -294,9 +296,14 @@ function mount(root) {
     // card.
     const bob = reduced.matches ? 0 : duck.x - (1 + Math.sin(time * 1.3)) * 4.5 * float.x;
     bird.style.transform = `translateY(${((bob / HEIGHT) * 100).toFixed(3)}%)`;
-    eye.setAttribute("cx", n(look.x.x));
-    eye.setAttribute("cy", n(look.y.x));
-    eye.setAttribute("ry", n(7 * (1 - blink * 0.88)));
+    const lookX = ((look.x.x / WIDTH) * 100).toFixed(3);
+    const lookY = ((look.y.x / HEIGHT) * 100).toFixed(3);
+    // Turned with the head, even while it's round: Firefox snaps a layer
+    // that isn't turned to whole pixels, so it would jitter on the body.
+    eyeLayer.style.transform =
+      `translate(${lookX}%, ${lookY}%) rotate(${angle(0).toFixed(3)}deg)`;
+    const ry = n(7 * (1 - blink * 0.88));
+    if (eye.getAttribute("ry") !== ry) eye.setAttribute("ry", ry);
   }
 
   let frame = 0;
