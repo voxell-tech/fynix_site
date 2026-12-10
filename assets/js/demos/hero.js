@@ -15,9 +15,19 @@ mountDemo("#hero-demo", "HeroDemo", (demo, container, alive) => {
   });
 
   const follow = () => {
-    if (hero) hero.dataset.skin = demo.skin();
+    const skin = demo.skin();
+    if (hero && hero.dataset.skin !== skin) hero.dataset.skin = skin;
   };
   follow();
+
+  // Clicking the bird (bird.js) picks the next theme.
+  const onNext = () => {
+    if (!alive()) return hero.removeEventListener("fx-next-skin", onNext);
+    touched = true;
+    demo.next_skin();
+    follow();
+  };
+  hero?.addEventListener("fx-next-skin", onNext);
 
   const cycle = setInterval(() => {
     if (!alive()) return clearInterval(cycle);

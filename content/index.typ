@@ -35,6 +35,16 @@
       data-demo-src: "/js/demos/hero.js",
       ..wasm-attrs,
     ), {
+      // The outlined bird peeking over the card (bird.js): a toy in the
+      // logo's shape, not the logo.
+      html.elem("div", attrs: (
+        class: "fx-bird",
+        data-demo-src: "/js/demos/bird.js",
+        role: "button",
+        tabindex: "0",
+        aria-label: "Next theme",
+        title: "Click for the next theme, or drag a handle",
+      ))
       html.div(id: "hero-demo")[]
       html.p(class: "fx-hero-hint")[
         Real Fynix, running in your browser. Pick a theme or flip a
