@@ -3,7 +3,7 @@
 #import "/components/visuals.typ": ladder
 
 #tola-meta((
-  title: "Styles",
+  title: "Styles · Bevy Fynix",
   summary: "Reusable looks with Style, the built-in button styles, and the order styling layers apply in.",
   layout: "docs",
 ))

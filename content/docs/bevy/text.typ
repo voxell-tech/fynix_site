@@ -2,7 +2,7 @@
 #import "/components/demo.typ": shot
 
 #tola-meta((
-  title: "Text and icons",
+  title: "Text and icons · Bevy Fynix",
   summary: "Label, rich text, editable rich text, and icons in Bevy Fynix.",
   layout: "docs",
 ))

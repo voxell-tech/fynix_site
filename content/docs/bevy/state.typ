@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example, region
 
 #tola-meta((
-  title: "State",
+  title: "State · Bevy Fynix",
   summary: "Bind props to resources and components. A bound prop is read again only when its source changes.",
   layout: "docs",
 ))
@@ -43,4 +43,4 @@ resource. Views update either way.
 
 Controls such as `checkbox` and `slider` follow the same loop: they
 show a bound value and call a handler to change it. See
-#link("/docs/views/controls/")[Controls].
+#link("/docs/bevy/controls/")[Controls].

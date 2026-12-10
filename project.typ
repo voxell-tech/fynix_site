@@ -1,5 +1,12 @@
 #import "@tola/address:0.0.0": url-of-asset
 
+// The first group of the sidebar that is about a crate: the crate's
+// name over the group's own.
+#let docs-section(crate, group) = {
+  html.span(class: "docs-section")[#crate]
+  group
+}
+
 // What the shared site kit (shared/site/) needs to know about Fynix.
 // The site's title, description, and origin live in tola.toml's
 // [site].
@@ -37,48 +44,53 @@
     rel: "apple-touch-icon",
     href: url-of-asset("/apple-touch-icon.png"),
   )),
+  scripts: ("/js/docs-rail.js",),
   // The docs sidebar, in reading order: what previous/next walk.
   chapters: (
     (
-      title: "Get started",
+      title: [Fynix],
+      items: ((title: "Introduction", href: "/docs/"),),
+    ),
+    (
+      title: docs-section[Bevy Fynix][Get started],
+      items: ((title: "Quick start", href: "/docs/bevy/"),),
+    ),
+    (
+      title: [Build views],
       items: (
-        (title: "Introduction", href: "/docs/"),
-        (title: "Quick start", href: "/docs/bevy/"),
+        (title: "Views", href: "/docs/bevy/views/"),
+        (title: "Layout", href: "/docs/bevy/layout/"),
+        (title: "State", href: "/docs/bevy/state/"),
+        (title: "Keyed and each", href: "/docs/bevy/keyed-and-each/"),
       ),
     ),
     (
-      title: "Build views",
+      title: [Style],
       items: (
-        (title: "Views", href: "/docs/concepts/views/"),
-        (title: "Layout", href: "/docs/concepts/layout/"),
-        (title: "State", href: "/docs/concepts/props/"),
-        (title: "Keyed and each", href: "/docs/concepts/dynamic/"),
+        (title: "Themes", href: "/docs/bevy/themes/"),
+        (title: "Set and show rules", href: "/docs/bevy/rules/"),
+        (title: "State rules", href: "/docs/bevy/state-rules/"),
+        (title: "Motion", href: "/docs/bevy/motion/"),
+        (title: "Styles", href: "/docs/bevy/styles/"),
       ),
     ),
     (
-      title: "Style",
+      title: [Built-in views],
       items: (
-        (title: "Themes", href: "/docs/concepts/themes/"),
-        (title: "Set and show rules", href: "/docs/concepts/rules/"),
-        (title: "State rules", href: "/docs/concepts/states/"),
-        (title: "Motion", href: "/docs/concepts/motion/"),
-        (title: "Styles", href: "/docs/concepts/styling/"),
+        (title: "Text and icons", href: "/docs/bevy/text/"),
+        (title: "Controls", href: "/docs/bevy/controls/"),
+        (title: "Menus and popups", href: "/docs/bevy/menus/"),
+        (title: "Lists and docks", href: "/docs/bevy/lists/"),
       ),
     ),
     (
-      title: "Built-in views",
+      title: docs-section[Fynix core][Other engines],
       items: (
-        (title: "Text and icons", href: "/docs/views/text/"),
-        (title: "Controls", href: "/docs/views/controls/"),
-        (title: "Menus and popups", href: "/docs/views/menus/"),
-        (title: "Lists and docks", href: "/docs/views/lists/"),
-      ),
-    ),
-    (
-      title: "Other engines",
-      items: (
-        (title: "Elements", href: "/docs/concepts/elements/"),
-        (title: "Build a backend", href: "/docs/advanced/"),
+        (title: "Overview", href: "/docs/core/"),
+        (title: "Props and signals", href: "/docs/core/props/"),
+        (title: "Rules and states", href: "/docs/core/rules/"),
+        (title: "Elements", href: "/docs/core/elements/"),
+        (title: "Build a backend", href: "/docs/core/backend/"),
       ),
     ),
   ),

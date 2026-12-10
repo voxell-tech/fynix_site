@@ -2,7 +2,20 @@
 // every source under content/ into a page; project.typ is what it
 // needs to know about Fynix.
 
-#import "/shared/site/build.typ": build
+#import "/components/redirects.typ": redirects
 #import "/project.typ": project
+#import "/shared/site/build.typ": build
+#import "/shared/site/views.typ" as kit
 
-#build(project)
+// The kit's docs view, with the crate a page is about over its title.
+#let docs-view(project, page, body) = kit.docs-view(project, page, {
+  if page.route.starts-with("/docs/bevy/") {
+    html.p(class: "docs-crate")[Bevy Fynix]
+  } else if page.route.starts-with("/docs/core/") {
+    html.p(class: "docs-crate")[Fynix core]
+  }
+  body
+})
+
+#build(project, views: (docs: docs-view))
+#redirects

@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example, shot
 
 #tola-meta((
-  title: "Controls",
+  title: "Controls · Bevy Fynix",
   summary: "Buttons, checkboxes, sliders, fields, segmented controls and dropdowns in Bevy Fynix.",
   layout: "docs",
 ))
@@ -19,7 +19,7 @@ write that resource in the handler.
 
 Any view can be a button's content. Run something with
 `.on_activate(|world| ..)`. See
-#link("/docs/concepts/styling/")[Styles] for these looks.
+#link("/docs/bevy/styles/")[Styles] for these looks.
 
 == Checkbox
 

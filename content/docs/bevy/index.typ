@@ -3,7 +3,7 @@
 #import "/components/demo.typ": example, region
 
 #tola-meta((
-  title: "Quick start",
+  title: "Quick start · Bevy Fynix",
   summary: "Set up Bevy Fynix in a Bevy app: add the crate, write a theme and a view, and mount it.",
   layout: "docs",
 ))
@@ -41,7 +41,7 @@ any type that implements these four traits.
 
 #region("/examples/src/bin/quick_start.rs", "theme")
 
-#link("/docs/concepts/themes/")[Themes] covers what each token does.
+#link("/docs/bevy/themes/")[Themes] covers what each token does.
 
 == Mount it
 

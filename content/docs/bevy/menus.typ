@@ -2,7 +2,7 @@
 #import "/components/demo.typ": region, shot
 
 #tola-meta((
-  title: "Menus and popups",
+  title: "Menus and popups · Bevy Fynix",
   summary: "Context menus, menu buttons, tooltips, popups and keyboard shortcuts in Bevy Fynix.",
   layout: "docs",
 ))

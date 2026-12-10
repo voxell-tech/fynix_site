@@ -2465,7 +2465,9 @@ version = "0.0.0"
 dependencies = [
  "bevy",
  "bevy_fynix",
+ "fynix",
  "image",
+ "lenz",
 ]
 
 [[package]]
