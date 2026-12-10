@@ -55,7 +55,7 @@ value.
 
 == Field rows
 
-`field_row` lines up a label with a control.
+`field_row` lines up a label with a control, here three from above.
 
 #shot("field_rows", "An inspector with a name field, an opacity slider and a frames field", 400)
 

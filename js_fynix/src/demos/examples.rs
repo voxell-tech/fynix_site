@@ -67,9 +67,10 @@ examples! {
     hover: row((save(),)), |_| {};
     justify: justified(), |_| {};
     looks: looks(), |_| {};
-    meter: meter(), |w| w.insert_resource(Volume(60.0));
+    meter: volume(), |w| w.insert_resource(Volume(60.0));
+    presence: details(), |w| w.insert_resource(Shown(true));
     notice: column((notice(),)).align(AlignItems::Start), |_| {};
-    rows: rows(), |w| w.insert_resource(Rows {
+    rows: layers(), |w| w.insert_resource(Layers {
         ids: vec![1, 2, 3],
         next: 4,
     });

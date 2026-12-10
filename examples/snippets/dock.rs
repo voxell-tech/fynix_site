@@ -18,9 +18,9 @@ fn seed(world: &mut World) {
 
     mount::<MyTheme>(world, dock::<MyTheme>());
 }
-// snippet:end
 
 fn panel(name: &'static str) -> impl View<Bevy, MyTheme> {
     column((label(name).tone(Tone::Faint),))
         .padding(UiRect::all(px(12.0)))
 }
+// snippet:end
