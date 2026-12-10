@@ -139,8 +139,79 @@ body {
     inherits: true;
     initial-value: #ab9df2;
 }
+/* The bird's swatches, front to back. */
+@property --bird-0 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff2d12;
+}
+@property --bird-1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff5518;
+}
+@property --bird-2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff8420;
+}
+@property --bird-3 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ffc53d;
+}
+.fx-hero[data-skin="paper"] {
+    --bird-0: #3f7bff;
+    --bird-1: #4f9dff;
+    --bird-2: #5cc8ff;
+    --bird-3: #78e8e0;
+}
+.fx-hero[data-skin="candy"] {
+    --bird-0: #ff3d92;
+    --bird-1: #ff6fb5;
+    --bird-2: #e07bff;
+    --bird-3: #b98bff;
+}
+/* Deeper on a light page, where the pale ones would wash out. */
+[data-theme="light"] .fx-hero {
+    --bird-2: #ff7312;
+    --bird-3: #ffab0f;
+}
+[data-theme="light"] .fx-hero[data-skin="paper"] {
+    --bird-0: #0969da;
+    --bird-1: #2f81f7;
+    --bird-2: #1a9be0;
+    --bird-3: #12aab4;
+}
+[data-theme="light"] .fx-hero[data-skin="candy"] {
+    --bird-0: #e01f74;
+    --bird-1: #e83e8c;
+    --bird-2: #c04fe0;
+    --bird-3: #8f5cf0;
+}
 .fx-hero {
-    transition: --glow-a 0.8s ease, --glow-b 0.8s ease;
+    transition:
+        --glow-a 0.8s ease,
+        --glow-b 0.8s ease,
+        --bird-0 0.5s ease,
+        --bird-1 0.5s ease,
+        --bird-2 0.5s ease,
+        --bird-3 0.5s ease;
+}
+
+/* The nav's logo and name (project.typ's `brand`). */
+.fx-brand {
+    @apply inline-flex items-center gap-2 align-middle font-semibold text-text;
+}
+.fx-brand img {
+    @apply h-6 w-auto;
+}
+.fx-logo-light,
+[data-theme="light"] .fx-logo-dark {
+    display: none;
+}
+[data-theme="light"] .fx-logo-light {
+    display: block;
 }
 
 /* `minmax(0, 1fr)`, not the implicit `auto` column: an auto column
@@ -161,8 +232,73 @@ body {
     color: var(--color-accent);
 }
 
+/* As tall as the stage gets with any of the themes: the card's height
+   differs between them, and the hero centring a stage that changes
+   height would move the card and the bird at every switch. */
 .fx-hero-stage {
-    @apply flex flex-col gap-3 w-full max-w-md mx-auto;
+    @apply relative z-0 flex flex-col gap-3 w-full max-w-md mx-auto lg:min-h-[43.5rem];
+}
+
+/* The outlined bird peeking over the card from behind
+   (assets/js/demos/bird.js), its four swatches in the colours of the
+   card's theme. Its belly is tucked behind, up to just under the eye.
+   The box keeps its size before the script fills it. */
+.fx-bird {
+    --w: 11rem;
+    @apply relative self-end mr-4 sm:mr-6 cursor-pointer select-none rounded-xl;
+    z-index: -1;
+    width: var(--w);
+    aspect-ratio: 170 / 156;
+    margin-bottom: calc(var(--w) * -0.13 - 0.75rem);
+    -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) {
+    .fx-bird {
+        --w: 16rem;
+    }
+}
+.fx-bird svg {
+    @apply block w-full h-full overflow-visible;
+}
+.fx-bird-swatch {
+    fill: color-mix(in srgb, var(--c) 18%, transparent);
+    stroke: var(--c);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+}
+.fx-bird-eye {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.7;
+}
+.fx-bird-grips {
+    @apply opacity-0 transition-opacity duration-200;
+}
+.fx-bird:hover .fx-bird-grips,
+.fx-bird.is-dragging .fx-bird-grips {
+    @apply opacity-100;
+}
+/* A touch screen has no hover to show them with. */
+@media (hover: none) {
+    .fx-bird-grips {
+        @apply opacity-60;
+    }
+}
+.fx-bird-line {
+    stroke: var(--color-text);
+    stroke-opacity: 0.45;
+    stroke-width: 0.7;
+}
+.fx-bird-dot {
+    fill: var(--color-text);
+}
+.fx-bird-hit {
+    fill: transparent;
+    cursor: grab;
+    touch-action: none;
+}
+.fx-bird.is-dragging .fx-bird-hit {
+    cursor: grabbing;
 }
 
 .fx-hero-hint {

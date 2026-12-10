@@ -1,8 +1,23 @@
+#import "@tola/address:0.0.0": url-of-asset
+
 // What the shared site kit (shared/site/) needs to know about Fynix.
 // The site's title, description, and origin live in tola.toml's
 // [site].
 #let project = (
   repo: "https://github.com/voxell-tech/fynix",
+  // The nav's home link: Fynix's logo and name.
+  brand: html.span(class: "fx-brand", {
+    for theme in ("dark", "light") {
+      html.elem("img", attrs: (
+        class: "fx-logo-" + theme,
+        src: "/images/logo" + if theme == "light" { "-light" } + ".svg",
+        alt: "",
+        width: "161",
+        height: "146",
+      ))
+    }
+    html.span[Fynix]
+  }),
   // SPDX identifier, for the home page's schema.org data.
   license: "MIT OR Apache-2.0",
   // Social preview card, 1200x630 (assets/images/og.png, made from
@@ -14,6 +29,13 @@
   // An embed's side on Discord, and a phone's browser bar: Fynix's
   // accent.
   theme-color: "#fc9867",
+  // The kit links /favicon.ico (the logo on a black square,
+  // assets/favicon/); this is the same for a home screen.
+  // `html.link` takes only the standard `rel`s, so a plain element.
+  head: html.elem("link", attrs: (
+    rel: "apple-touch-icon",
+    href: url-of-asset("/apple-touch-icon.png"),
+  )),
   // The docs sidebar, in reading order: what previous/next walk.
   chapters: (
     (

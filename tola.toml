@@ -41,6 +41,7 @@ trees = [
 files = [
   { source = "assets/generated/tailwind.css", url = "/styles/tailwind.css" },
   { source = "assets/favicon/favicon.ico", url = "/favicon.ico" },
+  { source = "assets/favicon/apple-touch-icon.png", url = "/apple-touch-icon.png" },
   # Site-specific icons (not shared across Voxell's sites, so they don't
   # belong in shared/icons/) go here, one at a time, alongside the
   # shared ones at /icons.
