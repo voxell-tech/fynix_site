@@ -1,5 +1,5 @@
 // Diagrams for the docs, drawn in HTML so they follow the theme.
-// Import: #import "/components/visuals.typ": ladder, pieces
+// Import: #import "/components/visuals.typ": flow, ladder, pieces, stack, timeline, tree
 
 /// A stack of layers from weakest (top) to strongest (bottom). Each
 /// row's bar grows and brightens with its strength, so the order
@@ -49,5 +49,57 @@
     if href != none {
       html.a(class: "no-underline text-text", href: href)[#tile]
     } else { tile }
+  }
+]
+
+/// Layers from top to bottom, each `(title, body, note)`: `note` sits
+/// at the right, and the last layer is drawn as the base.
+#let stack(layers) = html.div(class: "vis-stack")[
+  #for (i, (title, body, note)) in layers.enumerate() {
+    html.div(class: if i + 1 == layers.len() { "is-base" } else { "" })[
+      #html.div[
+        #html.p(class: "vis-title")[#title]
+        #html.p(class: "vis-body")[#body]
+      ]
+      #html.span(class: "vis-note")[#note]
+    ]
+  }
+]
+
+/// Steps from left to right (down, on a phone), each `(title, body)`,
+/// with an arrow between two.
+#let flow(steps) = html.div(class: "vis-flow")[
+  #for (i, (title, body)) in steps.enumerate() {
+    if i > 0 { html.span(class: "vis-arrow")[→] }
+    html.div(class: "vis-step")[
+      #html.p(class: "vis-title")[#title]
+      #html.p(class: "vis-body")[#body]
+    ]
+  }
+]
+
+/// A tree, as rows of `(depth, name, kind, note)`. `kind` is "view"
+/// for one that has no node of its own, and "node" for one that has.
+#let tree(rows) = html.div(class: "vis-tree")[
+  #for (depth, name, kind, note) in rows {
+    html.div(class: "is-" + kind, style: "--depth: " + str(depth))[
+      #html.span(class: "vis-node")[#name]
+      #html.span(class: "vis-body")[#note]
+    ]
+  }
+]
+
+/// Rows of `(name, spans)` on one time axis, where a span is
+/// `(from, to, text)` in percent.
+#let timeline(rows) = html.div(class: "vis-time")[
+  #for (name, spans) in rows {
+    html.span(class: "vis-title")[#name]
+    html.div(class: "vis-lane")[
+      #for (from, to, text) in spans {
+        html.span(
+          style: "left: " + str(from) + "%; width: " + str(to - from) + "%",
+        )[#text]
+      }
+    ]
   }
 ]

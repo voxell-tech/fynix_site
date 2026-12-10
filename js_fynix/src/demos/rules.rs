@@ -5,7 +5,9 @@ use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
 use crate::backend::Web;
-use crate::elements::{Color, FrameProps, Label, Pad, Tone, label};
+use crate::elements::{
+    Color, FrameProps, Label, Tone, UiRect, label, px,
+};
 use crate::tokens::Monokai;
 use crate::ui::{Ui, delta};
 use crate::views::{column, panel};
@@ -23,7 +25,7 @@ fn rules(cx: &mut Cx<'_, Web, Monokai>) {
             AnyView::new(move |cx| {
                 cx.build(
                     column((label,))
-                        .padding(Pad::new(12.0, 8.0))
+                        .padding(UiRect::axes(px(12.0), px(8.0)))
                         .radius(6.0)
                         .fill(Color::hex(0x403e41)),
                 )

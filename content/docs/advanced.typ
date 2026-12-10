@@ -1,19 +1,16 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/visuals.typ": pieces
+#import "/components/visuals.typ": flow, pieces, timeline
 
 #tola-meta((
-  title: "Building a UI Framework",
-  summary: "Build a UI framework on Fynix for any engine: a backend, elements, token traits, states, and a mount.",
+  title: "Build a backend",
+  summary: "Run Fynix on another engine: a backend, elements, token traits, states, and a mount.",
   layout: "docs",
 ))
 
-= Building a UI Framework
+= Build a backend
 
-Fynix is the part of a UI framework that does not depend on an engine.
-A framework on top of it fills in five things, and
-#link("/docs/bevy/")[Bevy Fynix] is a full example of each.
-
-== The Five Pieces
+Fynix does not depend on an engine. To use it on yours, provide five
+things:
 
 #pieces((
   ([Backend], [What a world and a node are.], none),
@@ -23,31 +20,49 @@ A framework on top of it fills in five things, and
   ([Mount], [Build at the root, then run frames.], none),
 ))
 
-+ *A backend*, which says what a world and a node are. `spawn`,
-  `despawn` and `reorder` are required. The backend receives the
-  element’s type when it spawns a node. `on_mount`, `leave`, `hold`,
-  `collapse` and `release` have empty defaults. Cleanup, input
-  blocking and the animation of a view's space go there: a dropped
-  view is `leave`d, then `collapse`d from 0 to 1, and a new one is
-  `hold`ed out of the layout, `collapse`d from 1 to 0 once its size
-  can be measured, then `release`d.
-+ *Elements*. For each prop you say how its value is written to a node
-  (`Patch`), and optionally its default from the theme. See
-  #link("/docs/concepts/elements/")[Elements].
-+ *Token traits*. Elements and composites declare trait bounds on the
-  tokens they read, and the framework's users provide their own themes.
-  See #link("/docs/concepts/themes/")[Tokens and Themes].
-+ *States*, which implement `Condition`: whether the state holds on a
-  node, and a request to the backend to report the node to
-  `Mounted::mark_dirty` whenever that changes. See
-  #link("/docs/concepts/states/")[State Rules].
-+ *A mount*, which builds a view at the root with a `Cx`, and a frame
-  loop that calls `update_structure` and `update_elements`.
+#link("/docs/bevy/")[Bevy Fynix] is the reference. The demos on this
+site run on a second one, for the DOM, in
+#link("https://github.com/voxell-tech/fynix_site/blob/main/js_fynix/src/backend.rs")[about 600 lines].
 
-`#[element]` finds the names it uses at the root of the crate it is
-used in, so a framework re-exports them from its own root.
+== Backend
 
-== All Five in One File
+Implement three methods of `Backend`: `spawn`, `despawn` and `reorder`.
+The rest have empty defaults, and presence animations use them:
+
+#table(
+  columns: 2,
+  table.header([Method], [Should]),
+  [`on_mount`], [Track the node, to call `Mounted::unmount` when it is gone.],
+  [`leave`], [Stop a dropped view taking input.],
+  [`hold`], [Keep a new view out of the layout, but measurable.],
+  [`collapse`], [Set the space a view takes. 0 is all of it, 1 is none.],
+  [`release`], [Put a held view back.],
+)
+
+#timeline((
+  ([Enter], ((0, 18, [`hold`]), (18, 80, [`collapse` 1 to 0]), (80, 100, [`release`]))),
+  ([Leave], ((0, 18, [`leave`]), (18, 80, [`collapse` 0 to 1]), (80, 100, [`despawn`]))),
+))
+
+== Frame loop
+
+Once per frame:
+
+#flow((
+  ([`mark_dirty`], [Nodes whose state changed]),
+  ([`update_structure`], [`keyed` and `each` add and drop views]),
+  ([`update_elements`], [Changed props are written]),
+))
+
+== States
+
+A state implements `Condition`: whether it holds on a node, and a hook
+that asks the backend to call `mark_dirty` when that changes.
+
+== All of it in one file
+
+`#[element]` looks for the names it uses at the root of the crate, so a
+framework re-exports them there.
 
 ```rust
 use core::any::TypeId;

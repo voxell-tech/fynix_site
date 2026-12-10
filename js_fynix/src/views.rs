@@ -10,8 +10,8 @@ use crate::backend::{
     Entering, Hovered, Leaving, Node, Pressed, Web, World,
 };
 use crate::elements::{
-    Align, Color, Direction, Frame, FrameProps, Justify, Label, Pad,
-    Tone,
+    AlignItems, Color, FlexDirection, Frame, FrameProps,
+    JustifyContent, Label, Tone, UiRect, px,
 };
 use crate::tokens::{SpacingTokens, Theme};
 
@@ -25,7 +25,7 @@ pub struct Stack<C> {
 /// A [`Stack`] laying `children` out left to right.
 pub fn row<C>(children: C) -> Stack<C> {
     Stack {
-        frame: Frame::unset().direction(Direction::Row),
+        frame: Frame::unset().direction(FlexDirection::Row),
         children,
     }
 }
@@ -33,7 +33,7 @@ pub fn row<C>(children: C) -> Stack<C> {
 /// A [`Stack`] laying `children` out top to bottom.
 pub fn column<C>(children: C) -> Stack<C> {
     Stack {
-        frame: Frame::unset().direction(Direction::Column),
+        frame: Frame::unset().direction(FlexDirection::Column),
         children,
     }
 }
@@ -81,10 +81,10 @@ impl<C> FrameProps for Button<C> {
 fn defaults<T: Theme>(cx: &mut Cx<'_, Web, T>) {
     cx.root(|cx| {
         cx.set::<Frame>(|f, t| {
-            f.direction(Direction::Row)
-                .align(Align::Center)
-                .justify(Justify::Center)
-                .padding(Pad::new(t.pad() * 1.6, t.pad()))
+            f.direction(FlexDirection::Row)
+                .align(AlignItems::Center)
+                .justify(JustifyContent::Center)
+                .padding(UiRect::axes(px(t.pad() * 1.6), px(t.pad())))
                 .radius(t.radius())
                 .fill(t.fill())
         })
@@ -123,14 +123,31 @@ pub fn ghost<T: Theme>(cx: &mut Cx<'_, Web, T>) {
     cx.root(|cx| cx.set::<Frame>(|f, _| f.fill(Color::NONE)));
 }
 
+/// No surface at all: what is in it turns accent under the pointer,
+/// and dim when pressed.
+pub fn tint<T: Theme>(cx: &mut Cx<'_, Web, T>) {
+    fn clear<T: Theme>(cx: &mut Cx<'_, Web, T>) {
+        cx.root(|cx| cx.set::<Frame>(|f, _| f.fill(Color::NONE)));
+    }
+    clear(cx);
+    cx.when::<Hovered>(|cx| {
+        clear(cx);
+        cx.set::<Label>(|l, _| l.tone(Tone::Accent));
+    });
+    cx.when::<Pressed>(|cx| {
+        clear(cx);
+        cx.set::<Label>(|l, _| l.tone(Tone::Dim));
+    });
+}
+
 /// Filled with the accent, and lifted under the pointer.
 pub fn primary<T: Theme>(cx: &mut Cx<'_, Web, T>) {
     filled(cx, |t| t.accent());
 }
 
-/// Filled with the critical colour, for what cannot be undone.
+/// Its label in the critical colour, for what cannot be undone.
 pub fn danger<T: Theme>(cx: &mut Cx<'_, Web, T>) {
-    filled(cx, |t| t.critical());
+    cx.set::<Label>(|l, _| l.tone(Tone::Critical));
 }
 
 fn filled<T: Theme>(cx: &mut Cx<'_, Web, T>, color: fn(&T) -> Color) {
@@ -156,7 +173,7 @@ pub fn panel<T: Theme>(cx: &mut Cx<'_, Web, T>) {
         cx.set::<Frame>(|f, t| {
             f.fill(t.panel())
                 .radius(t.radius() * 1.6)
-                .padding(Pad::all(t.gap() * 2.0))
+                .padding(UiRect::all(px(t.gap() * 2.0)))
                 .gap(t.gap() * 1.5)
                 .border(1.0)
                 .border_color(t.border())
@@ -166,28 +183,28 @@ pub fn panel<T: Theme>(cx: &mut Cx<'_, Web, T>) {
 }
 
 /// A view that runs `click` when pressed and let go on.
-pub struct OnClick<V> {
+pub struct OnActivate<V> {
     view: V,
     click: Rc<dyn Fn(&mut World)>,
 }
 
 /// What any view can be clicked with.
-pub trait ClickExt: Sized {
+pub trait BehaviorExt: Sized {
     /// This view, running `click` when it is clicked.
-    fn on_click(
+    fn on_activate(
         self,
         click: impl Fn(&mut World) + 'static,
-    ) -> OnClick<Self> {
-        OnClick {
+    ) -> OnActivate<Self> {
+        OnActivate {
             view: self,
             click: Rc::new(click),
         }
     }
 }
 
-impl<V> ClickExt for V {}
+impl<V> BehaviorExt for V {}
 
-impl<T, V: View<Web, T>> View<Web, T> for OnClick<V> {
+impl<T, V: View<Web, T>> View<Web, T> for OnActivate<V> {
     fn build(self, cx: &mut Cx<'_, Web, T>) -> Node {
         let node = self.view.build(cx);
         cx.world.clicks.insert(node, self.click);
@@ -203,6 +220,16 @@ pub fn hidden<T: 'static>(cx: &mut Cx<'_, Web, T>) {
     cx.set::<Visual<World>>(|v, _| v.opacity(0.0));
     cx.root(|cx| cx.set::<Visual<World>>(|v, _| v.scale(0.92)));
 }
+
+/// What any view can be given state rules with, named as in Bevy
+/// Fynix.
+pub trait StateExt: Sized {
+    fn when<S, F>(self, rules: F) -> When<Self, F, S> {
+        self.when_in::<S, F>(rules)
+    }
+}
+
+impl<V> StateExt for V {}
 
 type Away<T> = fn(&mut Cx<'_, Web, T>);
 

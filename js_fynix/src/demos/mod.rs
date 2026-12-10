@@ -3,12 +3,14 @@
 //! runs cannot drift apart.
 
 mod each;
+mod examples;
 mod hero;
 mod rules;
 mod states;
 mod themes;
 
 pub use each::EachDemo;
+pub use examples::ExampleDemo;
 pub use hero::HeroDemo;
 pub use rules::RulesDemo;
 pub use states::StatesDemo;

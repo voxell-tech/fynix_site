@@ -55,7 +55,7 @@ async function load(container) {
   return fynix;
 }
 
-function mount(selector, name, onMount) {
+function mount(selector, name, onMount, args) {
   const container = document.querySelector(selector);
   if (!container || container.dataset.mounted) return;
   const token = String(++mounts);
@@ -63,7 +63,7 @@ function mount(selector, name, onMount) {
   ready ??= load(container);
   ready
     .then((fynix) => {
-      const demo = new fynix[name](container);
+      const demo = new fynix[name](container, ...args);
       run(container, demo, token);
       // Whether `demo` is still the one running: once it is not, it
       // has been freed and must not be called.
@@ -79,13 +79,14 @@ function mount(selector, name, onMount) {
 // Mounts the demo struct `name` (e.g. "ThemesDemo") into the element
 // at `selector`, now and after every navigation that brings it back.
 // `onMount(demo, container, alive)`, if given, runs after each mount.
-export function mountDemo(selector, name, onMount) {
-  demos.set(selector, [name, onMount]);
-  mount(selector, name, onMount);
+// `args` go to its constructor, after the element.
+export function mountDemo(selector, name, onMount, ...args) {
+  demos.set(selector, [name, onMount, args]);
+  mount(selector, name, onMount, args);
 }
 
 document.addEventListener("tola:navigate", () => {
-  for (const [selector, [name, onMount]] of demos) {
-    mount(selector, name, onMount);
+  for (const [selector, [name, onMount, args]] of demos) {
+    mount(selector, name, onMount, args);
   }
 });

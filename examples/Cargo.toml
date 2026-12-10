@@ -1,0 +1,15 @@
+[package]
+name = "docs_examples"
+description = "The docs' Bevy Fynix examples, compiled against the release they describe and rendered to pictures."
+version = "0.0.0"
+edition = "2024"
+publish = false
+default-run = "docs_examples"
+
+[dependencies]
+# The release the docs describe, not a path or git dependency.
+bevy_fynix = "=0.0.4"
+bevy = { version = "0.20", default-features = false, features = ["2d", "ui", "png"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[workspace]

@@ -34,6 +34,45 @@ export class EachDemo {
 if (Symbol.dispose) EachDemo.prototype[Symbol.dispose] = EachDemo.prototype.free;
 
 /**
+ * One example, by its file's name.
+ */
+export class ExampleDemo {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        ExampleDemoFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_exampledemo_free(ptr, 0);
+    }
+    /**
+     * @param {number} dt_ms
+     * @param {boolean} reduced_motion
+     */
+    frame(dt_ms, reduced_motion) {
+        wasm.exampledemo_frame(this.__wbg_ptr, dt_ms, reduced_motion);
+    }
+    /**
+     * @param {HTMLElement} container
+     * @param {string} name
+     */
+    constructor(container, name) {
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.exampledemo_new(container, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        ExampleDemoFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+}
+if (Symbol.dispose) ExampleDemo.prototype[Symbol.dispose] = ExampleDemo.prototype.free;
+
+/**
  * [`card`] over [`controls`], under [`Live`].
  */
 export class HeroDemo {
@@ -155,7 +194,7 @@ export class StatesDemo {
 if (Symbol.dispose) StatesDemo.prototype[Symbol.dispose] = StatesDemo.prototype.free;
 
 /**
- * [`card`] under [`Monokai`], [`Paper`] and [`Candy`], side by side.
+ * The card under [`Monokai`], [`Paper`] and [`Candy`], side by side.
  */
 export class ThemesDemo {
     __destroy_into_raw() {
@@ -189,6 +228,10 @@ if (Symbol.dispose) ThemesDemo.prototype[Symbol.dispose] = ThemesDemo.prototype.
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
+        __wbg_Error_30c8987f7c2ed4e2: function(arg0, arg1) {
+            const ret = Error(getStringFromWasm0(arg0, arg1));
+            return ret;
+        },
         __wbg___wbindgen_debug_string_4687d8d8c2017d52: function(arg0, arg1) {
             const ret = debugString(arg1);
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -309,7 +352,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 331, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 180, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_bf25fb57c5fb5fc4___convert__closures_____invoke___web_sys_29c75b986639b7a5___features__gen_PointerEvent__PointerEvent______true_);
             return ret;
         },
@@ -336,6 +379,9 @@ function wasm_bindgen_bf25fb57c5fb5fc4___convert__closures_____invoke___web_sys_
 const EachDemoFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_eachdemo_free(ptr, 1));
+const ExampleDemoFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_exampledemo_free(ptr, 1));
 const HeroDemoFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_herodemo_free(ptr, 1));
@@ -520,6 +566,12 @@ function passStringToWasm0(arg, malloc, realloc) {
 
     WASM_VECTOR_LEN = offset;
     return ptr;
+}
+
+function takeFromExternrefTable0(idx) {
+    const value = wasm.__wbindgen_externrefs.get(idx);
+    wasm.__externref_table_dealloc(idx);
+    return value;
 }
 
 let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });

@@ -19,7 +19,6 @@ pub trait SurfaceTokens {
     fn hover(&self) -> Color;
     fn pressed(&self) -> Color;
     fn accent(&self) -> Color;
-    fn critical(&self) -> Color;
     fn border(&self) -> Color;
 }
 
@@ -35,6 +34,13 @@ pub trait MotionTokens {
         Curve {
             duration: Duration::from_millis(160),
             ease: ease_out_cubic,
+        }
+    }
+
+    fn expand(&self) -> Curve {
+        Curve {
+            duration: Duration::from_millis(260),
+            ease: ease_in_out_cubic,
         }
     }
 }
@@ -114,10 +120,6 @@ impl SurfaceTokens for Monokai {
         Color::hex(0xfc9867)
     }
 
-    fn critical(&self) -> Color {
-        Color::hex(0xff6188)
-    }
-
     fn border(&self) -> Color {
         Color::hex(0xfcfcfa).alpha(0.1)
     }
@@ -138,15 +140,6 @@ impl SpacingTokens for Monokai {
 }
 
 impl MotionTokens for Monokai {}
-
-impl Monokai {
-    pub fn expand(&self) -> Curve {
-        Curve {
-            duration: Duration::from_millis(260),
-            ease: ease_in_out_cubic,
-        }
-    }
-}
 
 /// Light and quiet, square-ish, blue.
 pub struct Paper;
@@ -186,10 +179,6 @@ impl SurfaceTokens for Paper {
 
     fn accent(&self) -> Color {
         Color::hex(0x0969da)
-    }
-
-    fn critical(&self) -> Color {
-        Color::hex(0xcf222e)
     }
 
     fn border(&self) -> Color {
@@ -251,10 +240,6 @@ impl SurfaceTokens for Candy {
 
     fn accent(&self) -> Color {
         Color::hex(0xe83e8c)
-    }
-
-    fn critical(&self) -> Color {
-        Color::hex(0xd6336c)
     }
 
     fn border(&self) -> Color {

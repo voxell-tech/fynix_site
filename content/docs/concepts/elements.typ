@@ -1,32 +1,30 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/visuals.typ": pieces
+#import "/components/visuals.typ": flow
 
 #tola-meta((
   title: "Elements",
-  summary: "An element is a struct of props that ends up on one node, with a Patch per prop that writes it there.",
+  summary: "Define an element: a struct of props, each with a Patch that writes it to a node.",
   layout: "docs",
 ))
 
 = Elements
 
-An element is a struct of props that maps to one node. Each prop
-names the `Patch` that writes it to the node, and `#[element]`
-generates the rest: an `unset()` constructor, one builder method per
-prop, and the updates for bound props.
+An element is a struct of props that maps to one node. Write one when
+no built-in element draws what you need.
 
-#pieces((
-  ([Props], [A struct, one field per prop.], none),
-  ([`#[element]`], [Generates builders, defaults and updates.], none),
-  ([`Patch`], [Writes each value onto the node.], none),
+#flow((
+  ([Prop], [Set at the call site, by a rule, or by the theme]),
+  ([Resolve], [Pick the strongest value]),
+  ([`Patch`], [Write it, if it changed]),
+  ([Node], [An entity, or whatever the backend uses]),
 ))
 
-The examples in these Concepts pages run against a toy backend from
-#link("https://github.com/voxell-tech/fynix/blob/v0.0.4/crates/fynix/docs/toy.rs")[`docs/toy.rs`]:
-a flat list of nodes that hold text, and a `Ui` helper that builds
-views and runs a frame. A real backend, such as
-#link("/docs/bevy/")[Bevy Fynix], uses the same API.
+These examples use a
+#link("https://github.com/voxell-tech/fynix/blob/v0.0.4/crates/fynix/docs/toy.rs")[toy backend]
+whose nodes hold text. On Bevy, write `backend = Bevy`, and a node is
+an `Entity`.
 
-== Define an Element
+== Define an element
 
 ```rust
 trait TextTokens {
@@ -50,13 +48,13 @@ fn text(text: impl Into<Prop<World, String>>) -> Text {
 }
 ```
 
-`theme = TextTokens` declares the token trait the element reads, so
-it works under any theme that implements it. A prop with a `default`
-reads it from the theme when nothing else sets the prop.
+`#[element]` generates `Text::unset()`, a builder method per prop, and
+updates for bound props. `theme = TextTokens` is the trait bound on the
+theme.
 
-== Patches
+== Write its patches
 
-A `Patch` writes one prop's value to a node.
+A `Patch` writes one prop to a node.
 
 ```rust
 pub struct WriteText;
@@ -76,10 +74,9 @@ impl Patch<Toy, f32> for WriteSize {
 }
 ```
 
-== Building an Element
+== Use it
 
 ```rust
-// A theme: any type that implements the token traits.
 struct Warm;
 
 impl TextTokens for Warm {
@@ -96,14 +93,15 @@ fn main() {
 }
 ```
 
-== Bound Props
+== Prop attributes
 
-A prop can be bound to world state instead of holding a value. A
-bound prop is read again only when its source changes. In Bevy Fynix,
-`resource` binds a prop to a resource:
+#table(
+  columns: 2,
+  table.header([`#[elem(..)]`], [Does]),
+  [`patch = P`], [Writes the prop with `P`.],
+  [`default = expr`], [The value when unset. `theme` is in scope.],
+  [`blend = f`], [Lets a transition animate it.],
+  [`shown = T`, `with = f`], [Converts the prop with the theme before it is written, such as `Tone` to `Color`.],
+)
 
-```rust
-label(resource::<Clicks, _>(|clicks| {
-    format!("Counter reads {}", clicks.0)
-}))
-```
+`prepare = f` on `#[element]` runs once when the node is spawned.

@@ -62,6 +62,7 @@
   "themes",
   "One View, Any Theme",
   "A view reads token traits. Each card below is the same code under a different theme.",
+  snippet: "/examples/snippets/card.rs",
 )
 
 #showcase(

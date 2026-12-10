@@ -1,40 +1,44 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/shared/site/ui.typ" as ui
+#import "/components/demo.typ": example
+#import "/components/visuals.typ": stack
 
 #tola-meta((
-  title: "Choose a Backend",
-  summary: "Pick a Fynix backend to start with: Bevy Fynix for Bevy games and apps, or build your own UI framework on any other engine.",
+  title: "Introduction",
+  summary: "Fynix is a reactive view tree for Rust. Write views as functions, style them with set and show rules, and run them on Bevy or your own backend.",
   layout: "docs",
 ))
 
-= Choose a Backend
+= Introduction
 
-Fynix is a reactive view tree. A backend says what a world and a node
-are, and writes the elements to them. Everything above the elements,
-from composites to rules, themes and transitions, is the same on every
-backend.
+Fynix is a reactive view tree for Rust. A view is a value that a
+function returns. Props can be bound to application state, and styles
+are set and show rules, as in #link("https://typst.app")[Typst].
 
-#ui.grid(
-  cols: 2,
-  gap: 4,
-  ui.card(title: [#link("/docs/bevy/")[Bevy Fynix →]])[
-    #html.p(class: "text-muted text-sm")[
-      For Bevy games and apps. Nodes are entities, and it ships labels,
-      rich text, controls, virtual lists and docking on top of `bevy_ui`.
-    ]
-  ],
-  html.div(
-    class: "flex flex-col items-start justify-center p-4 rounded-lg border border-dashed border-text/15",
-  )[
-    #html.p(class: "font-semibold text-subtle mb-1")[More coming soon]
-    #html.p(class: "text-muted text-sm")[
-      Other engines and renderers. Building your own now? See
-      #link("/docs/advanced/")[Building a UI Framework].
-    ]
-  ],
-)
+#example("counter")
 
-== Concepts
+`counter` runs once. After that, a change to `Clicks` rewrites the
+label's text and nothing else.
 
-#link("/docs/concepts/elements/")[Concepts] covers how Fynix builds
-and styles a tree. It applies to every backend.
+== Architecture
+
+Fynix splits a UI framework in two. The core is the same on every
+engine. A backend defines what a node is and how props are written to
+it.
+
+#stack((
+  ([Your views], [Functions and structs], [your app]),
+  ([Rules, themes, transitions], [`fynix`], [same on every backend]),
+  ([Elements and controls], [`Label`, `Frame`, `button`, `slider`, ..], [per backend]),
+  ([Backend], [Spawns and removes nodes], [Bevy, or your own]),
+))
+
+Bevy Fynix is the backend to use today. These docs describe version
+0.0.4, and their examples are Bevy Fynix code. The live ones run the
+same source on a small DOM backend.
+
+== Where to go
+
+- #link("/docs/bevy/")[Quick start] sets up Bevy Fynix.
+- #link("/docs/concepts/views/")[Views] starts the guide.
+- #link("/docs/views/controls/")[Controls] lists the built-in inputs.
+- #link("/docs/advanced/")[Build a backend] covers other engines.
