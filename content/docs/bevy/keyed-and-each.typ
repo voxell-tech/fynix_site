@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example
 
 #tola-meta((
-  title: "Keyed and each",
+  title: "Keyed and each · Bevy Fynix",
   summary: "Swap a view with keyed, and build one view per item with each.",
   layout: "docs",
 ))
@@ -33,7 +33,7 @@ changes meaning when the list is reordered.
 
 `.within(parent)` builds the children under `parent`, which can be any
 `row` or `column`. `.presence(curve)` animates the space they take. See
-#link("/docs/concepts/motion/")[Motion].
+#link("/docs/bevy/motion/")[Motion].
 
 For thousands of rows, use a
-#link("/docs/views/lists/")[virtual list].
+#link("/docs/bevy/lists/")[virtual list].

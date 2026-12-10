@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example
 
 #tola-meta((
-  title: "Set and show rules",
+  title: "Set and show rules · Bevy Fynix",
   summary: "Set rules fill props a call site left unset. Show rules replace an element with another view.",
   layout: "docs",
 ))

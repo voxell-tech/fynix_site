@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example, region
 
 #tola-meta((
-  title: "State rules",
+  title: "State rules · Bevy Fynix",
   summary: "Rules that apply while a view is hovered, pressed, focused, or has any component you choose.",
   layout: "docs",
 ))
@@ -27,7 +27,7 @@ A state is a component on the view's root entity.
   [`Pressed`], [A pointer button is down on it.],
   [`Focused`], [It or a child has input focus.],
   [`Dragging`], [Your drag handler has inserted it.],
-  [`Entering`, `Leaving`], [A #link("/docs/concepts/motion/")[presence] animates it.],
+  [`Entering`, `Leaving`], [A #link("/docs/bevy/motion/")[presence] animates it.],
 )
 
 Any component works. Insert `Selected` on the button's entity and the

@@ -438,3 +438,46 @@ main .max-w-3xl > p {
 main .max-w-3xl > div:has(> pre) {
     @apply my-4;
 }
+
+/* The sidebar's first group about a crate: the crate's name over the
+   group's (project.typ's `docs-section`). */
+.docs-section {
+    @apply mb-3 mt-8 block border-t border-text/10 pt-5 text-sm font-semibold normal-case tracking-normal text-text;
+}
+
+/* The crate a docs page is about, over its title (site.typ). */
+main .max-w-3xl > .docs-crate {
+    @apply mt-8 mb-0 text-sm font-medium text-muted;
+}
+.docs-crate + h2 {
+    @apply mt-1;
+}
+
+/* The two crates to choose from (content/docs/index.typ). */
+.docs-choice {
+    @apply block rounded-lg border border-text/10 bg-surface/50 p-4 text-text no-underline transition-colors;
+}
+.docs-choice:hover {
+    @apply border-accent/50 opacity-100;
+}
+.docs-choice .vis-body {
+    @apply mt-1;
+}
+
+/* A tighter sidebar than the kit's, for its many pages. On a phone the
+   links keep their size, to be tapped. */
+@media (min-width: 48rem) {
+    .docs-nav-body a {
+        @apply py-1;
+    }
+    .docs-nav-body > .mb-6 {
+        @apply mb-4;
+    }
+}
+
+/* Code in a diagram reads as part of its text. */
+.vis-title code,
+.vis-body code,
+.vis-lane code {
+    @apply bg-transparent p-0 text-[length:inherit];
+}

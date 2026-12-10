@@ -3,7 +3,7 @@
 #import "/components/visuals.typ": tree
 
 #tola-meta((
-  title: "Views",
+  title: "Views · Bevy Fynix",
   summary: "A view is a value that builds nodes. Elements, composites and wrappers, and how to write your own.",
   layout: "docs",
 ))
@@ -51,7 +51,7 @@ label("Title").size(20.0).bold(true)
 
 Composites pass on the props of their root `Frame`, so
 `column(..).gap(8.0)` and `button(..).padding(..)` work. To let callers
-pass a value or a #link("/docs/concepts/props/")[bound prop], take
+pass a value or a #link("/docs/bevy/state/")[bound prop], take
 `impl Into<Prop<T>>`:
 
 #region("/examples/src/extras.rs", "prop")

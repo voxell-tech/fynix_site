@@ -2,7 +2,7 @@
 #import "/components/demo.typ": example
 
 #tola-meta((
-  title: "Layout",
+  title: "Layout · Bevy Fynix",
   summary: "Rows, columns, and the Frame props that size, space and align them.",
   layout: "docs",
 ))

@@ -96,7 +96,7 @@
     runs unchanged, which is how this page runs Fynix on the DOM.
   ],
   action: ui.feature-button(
-    "/docs/advanced/",
+    "/docs/core/backend/",
   )[Build Your Own Backend →],
   media: ui.backend-diagram(
     "Fynix",

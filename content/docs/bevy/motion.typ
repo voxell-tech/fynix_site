@@ -3,7 +3,7 @@
 #import "/components/visuals.typ": timeline
 
 #tola-meta((
-  title: "Motion",
+  title: "Motion · Bevy Fynix",
   summary: "Animate prop changes with transitions, and views that come and go with presence.",
   layout: "docs",
 ))

@@ -3,7 +3,7 @@
 #import "/components/demo.typ": live-demo, region
 
 #tola-meta((
-  title: "Themes",
+  title: "Themes · Bevy Fynix",
   summary: "Views read colours, sizes and curves through token traits, so a new theme restyles all of them.",
   layout: "docs",
 ))

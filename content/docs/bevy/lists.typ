@@ -2,7 +2,7 @@
 #import "/components/demo.typ": shot
 
 #tola-meta((
-  title: "Lists and docks",
+  title: "Lists and docks · Bevy Fynix",
   summary: "Virtual lists for long content, and docked, tabbed panels in Bevy Fynix.",
   layout: "docs",
 ))
