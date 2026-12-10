@@ -1,119 +1,57 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/demo.typ": live-demo
+#import "/components/demo.typ": example
 
 #tola-meta((
-  title: "Set and Show Rules",
-  summary: "Set rules fill what a call site left unset, show rules can replace elements with arbitrary views, and both end with their scope, as in Typst.",
+  title: "Set and show rules",
+  summary: "Set rules fill props a call site left unset. Show rules replace an element with another view.",
   layout: "docs",
 ))
 
-= Set and Show Rules
+= Set and show rules
 
-Fynix styles a tree the way
-#link("https://typst.app")[Typst] styles a document. A rule targets a
-view type and applies to every view of that type built after it, until
-its scope ends.
+A rule restyles every element of one type inside a scope. The model is
+#link("https://typst.app/docs/reference/styling/")[Typst's].
 
-#live-demo(
-  "rules-demo",
-  "/js/demos/rules.js",
-  caption: [The show rule gives the matching label a background.],
+== Set rules
+
+A set rule fills props that the call site left unset.
+
+#example("set_rule")
+
+Put rules in a function and apply it with `.rules(..)`. This is a rule
+bundle. Its rules reach the view and everything under it.
+
+== Show rules
+
+A show rule replaces an element with another view. This one puts every
+`Tone::Critical` label in a box.
+
+#example("show_rule")
+
+The closure gets the element with set rules already applied. Building
+it inside its own replacement does not match the rule again.
+
+#table(
+  columns: 2,
+  table.header([Rule], [Applies to]),
+  [`cx.set::<E>(rule)`], [Every `E`],
+  [`cx.show::<E>(rule)`], [Every `E`],
+  [`cx.show_where::<E>(test, rule)`], [Each `E` that passes `test`],
+  [`cx.show_set::<E, W>(rule)`], [Each `W` inside an `E`],
 )
-
-== Set Rules
-
-A set rule assigns props on every view of one type built after it,
-like Typst's `#set text(size: 12pt)`. It only fills props the call site
-left unset.
-
-```rust
-fn main() {
-    let mut ui = Ui::new(Warm);
-    let (body, title) = ui.build(|cx| {
-        cx.set::<Text>(|t, _| t.size(12.0));
-        (
-            cx.build(text("Body")),
-            cx.build(text("Title").size(20.0)),
-        )
-    });
-    assert_eq!(ui.size(body), 12.0);
-    assert_eq!(ui.size(title), 20.0);
-}
-```
-
-`Title` sets its size at the call site, so the rule does not apply
-to it.
-
-== Show Rules
-
-A show rule, like Typst’s `#show`, replaces a matching element with any
-view. The replacement receives the original element with its set rules
-applied. `call_mask` identifies which props the call site set.
-
-Use `show_where` to match on props. Here it adds a marker next to
-larger text:
-
-```rust
-fn main() {
-    let mut ui = Ui::new(Warm);
-    let (title, body) = ui.build(|cx| {
-        cx.set::<Text>(|t, _| t.size(20.0));
-        // Every text of 20 or more gets a mark before it.
-        cx.show_where::<Text>(
-            |it| matches!(it.size, Prop::Value(size) if size >= 20.0),
-            |it, _| {
-                AnyView::new(move |cx| {
-                    let frame = cx.spawn();
-                    cx.under(frame, |cx| {
-                        cx.build(text("#").size(12.0));
-                        cx.build(it);
-                    });
-                    frame
-                })
-            },
-        );
-        (cx.build(text("Title")), cx.build(text("Body").size(14.0)))
-    });
-    let children = &ui.world.nodes[title].children;
-    assert_eq!(ui.world.nodes[children[0]].text, "#");
-    assert_eq!(ui.size(children[1]), 20.0);
-    assert_eq!(ui.world.nodes[body].text, "Body");
-}
-```
-
-Building the matched element inside its replacement skips the rule that
-just matched it. A newly constructed element can match the rule again.
-Here the marker’s smaller size keeps it outside the predicate.
-
-Use `cx.show_set::<E, W>(..)` to apply a set rule for `W` inside each
-matching `E`, including its replacement and descendants. Declare show
-rules outside state rules.
 
 == Scopes
 
-A rule ends with the scope it is declared in.
+Rules end with their scope. `.rules(..)` is one. Inside a `Cx`,
+`cx.scope(..)` opens another:
 
 ```rust
-fn main() {
-    let mut ui = Ui::new(Warm);
-    let (inside, after) = ui.build(|cx| {
-        let inside = cx.scope(|cx| {
-            cx.set::<Text>(|t, _| t.size(12.0));
-            cx.build(text("Inside"))
-        });
-        (inside, cx.build(text("After")))
-    });
-    assert_eq!(ui.size(inside), 12.0);
-    assert_eq!(ui.size(after), 14.0);
-}
+cx.scope(|cx| {
+    cx.set::<Label>(|label, _| label.size(12.0));
+    cx.build(label("12px"));
+});
+cx.build(label("The theme's size"));
 ```
 
-`After` is built outside the scope, so its size is the theme's
-`body_size`.
-
-== Rules on a View
-
-`.rules(..)` applies a rule bundle, a function over `Cx`, in a scope
-around one view. Bevy Fynix's button styles, such as `ghost` and
-`primary`, are rule bundles. See
-#link("/docs/concepts/styling/")[Styling] for precedence.
+`cx.root(..)` limits a rule to the root node of the view it is set on.
+Use it to style a button's frame and leave frames inside it alone.

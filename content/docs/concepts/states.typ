@@ -1,99 +1,45 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/demo.typ": live-demo
+#import "/components/demo.typ": example, region
 
 #tola-meta((
-  title: "State Rules",
-  summary: "A state rule applies only while its view is in a state, such as hovered or pressed, and its rules apply to every view built under it.",
+  title: "State rules",
+  summary: "Rules that apply while a view is hovered, pressed, focused, or has any component you choose.",
   layout: "docs",
 ))
 
-= State Rules
+= State rules
 
-A state rule applies only while its view is in a state, such as
-hovered. The rules declared inside it apply to every view built under
-that view.
+A state rule applies while its view is in a state, such as hovered.
 
-#live-demo(
-  "states-demo",
-  "/js/demos/states.js",
-  caption: [Hover and press the buttons.],
-)
+#example("hover", caption: [Hover, then press.])
 
-```rust
-fn main() {
-    let mut ui = Ui::new(Warm);
-    let node = ui.build(|cx| {
-        text("Save")
-            .when_in::<Hovered, _>(|cx: &mut Cx<Toy, Warm>| {
-                cx.set::<Text>(|t, _| t.size(20.0));
-            })
-            .build(cx)
-    });
-    assert_eq!(ui.size(node), 14.0);
-
-    ui.world.nodes[node].hovered = true;
-    ui.mounted.mark_dirty(node);
-    ui.frame();
-    assert_eq!(ui.size(node), 20.0);
-}
-```
-
-Nothing is rebuilt when the state changes. The backend reports the
-node to `mark_dirty`, and the next frame writes the props the rule
-changed.
+"Ctrl+S" stays dim because its call site sets `tone`. The rule fills
+only what is unset.
 
 == States
 
-A state is a type that implements `Condition`: whether the state holds
-on a node, and a request to the backend to report the node whenever
-that changes.
+A state is a component on the view's root entity.
 
-```rust
-struct Hovered;
+#table(
+  columns: 2,
+  table.header([State], [Holds while]),
+  [`Hovered`], [The pointer is over the view or its children.],
+  [`Pressed`], [A pointer button is down on it.],
+  [`Focused`], [It or a child has input focus.],
+  [`Dragging`], [Your drag handler has inserted it.],
+  [`Entering`, `Leaving`], [A #link("/docs/concepts/motion/")[presence] animates it.],
+)
 
-impl Condition<Toy> for Hovered {
-    fn holds(world: &World, node: usize) -> bool {
-        world.nodes[node].hovered
-    }
+Any component works. Insert `Selected` on the button's entity and the
+rule applies:
 
-    fn watch(_: &mut World, _: usize) {
-        // A real backend hooks its hover events up to `mark_dirty`.
-    }
-}
-```
+#region("/examples/src/extras.rs", "own_state")
 
-== States in Bevy
+== Precedence
 
-Bevy Fynix's states are components: `Hovered`, `Pressed`, `Focused`,
-`Dragging`, `Entering` and `Leaving`. Any `Component` type can be used
-as a state. `.when::<S, _>(..)` applies while the view's root entity
-has the component `S`.
+On the view's own root node, a state rule beats the call site. On nodes
+below it, the call site wins. With two states at once, the later
+`.when` wins, so write `Pressed` after `Hovered`.
 
-```rust
-button(label("Save"))
-    // Every label in the button turns accent on hover.
-    .when::<Hovered, _>(|cx: &mut Cx<Bevy, MyTheme>| {
-        cx.set::<Label>(|l, _| l.tone(Tone::Accent));
-    })
-    .transition(MyTheme::interact)
-```
-
-On the root node, a state rule overrides the call site. On
-descendants, it only fills props their call sites left unset.
-
-== Entering and Leaving
-
-`.appear(away)` applies the rule bundle `away` while the view has
-`Entering` or `Leaving`. Bevy Fynix's `hidden` bundle sets every
-element's opacity to 0 and keeps its size.
-
-`appear` needs a transition to animate. A view only animates out when
-the enclosing `keyed` or `each` has `.presence(..)`. Without it, the
-view is despawned immediately.
-
-```rust
-line(name).appear(hidden).transition(MyTheme::expand)
-```
-
-See #link("/docs/concepts/views/")[Views] for `keyed`, `each` and
-`.presence(..)`.
+A state change does not rebuild the view. It rewrites the props that
+the rule touches.

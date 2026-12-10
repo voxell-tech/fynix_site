@@ -1,83 +1,78 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/demo.typ": live-demo
+#import "/shared/site/ui.typ" as ui
+#import "/components/demo.typ": live-demo, region
 
 #tola-meta((
-  title: "Tokens and Themes",
-  summary: "Views read a theme only through token traits, so replacing the theme restyles every view that reads them.",
+  title: "Themes",
+  summary: "Views read colours, sizes and curves through token traits, so a new theme restyles all of them.",
   layout: "docs",
 ))
 
-= Tokens and Themes
+= Themes
 
-Views read a theme only through token traits, such as `TextTokens` on
-#link("/docs/concepts/elements/")[Elements]. A theme is any type that
-implements the token traits its views read, so replacing the theme
-restyles every view that reads them.
+A view asks the theme for a role, such as "dim text" or "hovered
+surface". The theme decides the value. Below is one view under three
+themes.
 
-#live-demo(
-  "themes-demo",
-  "/js/demos/themes.js",
-  caption: [One `card()` view, mounted under three themes.],
+#live-demo("themes-demo", "/js/demos/themes.js")
+
+#ui.rust-snippet("/examples/snippets/card.rs")
+
+== Token traits
+
+A theme is any type that implements the traits its views read. Bevy
+Fynix's views read four:
+
+#table(
+  columns: 2,
+  table.header([Trait], [Required methods]),
+  [`TextTokens`], [`tone`, `body_size`, `small_size`],
+  [`SurfaceTokens`], [`fill`, `hover`, `panel`],
+  [`SpacingTokens`], [`gap`, `row`, `radius`],
+  [`MotionTokens`], [`interact`, `expand`],
 )
 
-```rust
-struct Large;
+Other methods have defaults derived from these. `pressed()` is
+`hover()` darkened, for example. The
+#link("/docs/bevy/")[quick start] has a whole theme.
 
-impl TextTokens for Large {
-    fn body_size(&self) -> f32 {
-        18.0
-    }
-}
+== Tones
 
-fn main() {
-    let mut ui = Ui::new(Large);
-    let node = ui.build(|cx| cx.build(text("Hello")));
-    assert_eq!(ui.size(node), 18.0);
-}
-```
-
-== Roles
-
-A token names a role rather than a value: `Tone::Dim` for secondary
-text, `theme.hover()` for a hovered surface. A view that requests
-roles renders correctly under any theme.
-
-Bevy Fynix's views read four token traits:
-
-- `TextTokens`: text colours by `Tone`, and the body and small sizes.
-- `SurfaceTokens`: fills for surfaces, hovers, panels and the accent.
-- `SpacingTokens`: gaps, row heights and corner radii.
-- `MotionTokens`: curves for interactions and layout changes.
-
-Many token methods have default implementations derived from other
-tokens, so a theme only implements the methods without one. #link("/docs/bevy/")[Bevy Fynix] shows a whole
-theme.
-
-== Motion Tokens
-
-A transition takes a function that selects a `Curve` from the theme.
-Bevy Fynix's `MotionTokens` defines `interact`, for hover and press
-feedback, and `expand`, for opening and closing. Custom token traits
-can define more curves.
+`Tone` is a colour by role, for `Label`, `Rich` and `Icon`:
 
 ```rust
-impl MotionTokens for MyTheme {
-    fn interact(&self) -> Curve {
-        Curve {
-            duration: Duration::from_millis(180),
-            ease: |t| t,
-        }
-    }
-
-    fn expand(&self) -> Curve {
-        Curve {
-            duration: Duration::from_millis(280),
-            ease: |t| t,
-        }
-    }
-}
+label("Saved").tone(Tone::Dim)
 ```
 
-Use `.transition(MyTheme::interact)` to animate prop changes, and
-`.presence(MyTheme::expand)` on `keyed` or `each` to animate children
-entering and leaving.
+#table(
+  columns: 2,
+  table.header([Tone], [For]),
+  [`Body`], [Default text],
+  [`Dim`, `Faint`], [Secondary text],
+  [`Accent`], [Interactive or current],
+  [`OnAccent`], [Content on an accent surface],
+  [`Critical`], [Errors and destructive actions],
+)
+
+There are also status tones, such as `Success`, `Warning` and `Info`.
+
+== Views for any theme
+
+`MyTheme` in a signature ties a view to one theme. To accept any, make
+it generic. Name the bounds once, as `AppTheme` does above:
+
+#region("/examples/snippets/card.rs", "bound")
+
+== Your own tokens
+
+Declare a trait and bound your views on it:
+
+```rust
+trait ChartTokens {
+    fn series(&self, index: usize) -> Color;
+}
+
+fn chart<T: ChartTokens + TextTokens>() -> impl View<Bevy, T> {
+    // ..
+}
+```

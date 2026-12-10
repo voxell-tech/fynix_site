@@ -6,12 +6,13 @@ use web_sys::HtmlElement;
 
 use crate::backend::{Web, resource};
 use crate::elements::{
-    Align, Color, FrameProps, Justify, Pad, Tone, frame, label,
+    AlignItems, Color, FrameProps, JustifyContent, Tone, UiRect,
+    frame, label, px,
 };
 use crate::tokens::{Monokai, MotionTokens};
 use crate::ui::{Ui, delta};
 use crate::views::{
-    AppearExt, ClickExt, button, column, hidden, primary, row,
+    AppearExt, BehaviorExt, button, column, hidden, primary, row,
 };
 
 /// The rows' ids, and the next id to hand out.
@@ -24,19 +25,21 @@ pub struct Rows {
 fn list() -> impl View<Web, Monokai> {
     column((
         row((
-            button(label("Add")).rules(primary).on_click(|world| {
-                let rows = world.get_mut::<Rows>();
-                rows.ids.push(rows.next);
-                rows.next += 1;
-            }),
-            button(label("Remove")).on_click(|world| {
-                let rows = world.get_mut::<Rows>();
+            button(label("Add")).rules(primary).on_activate(
+                |world| {
+                    let rows = world.resource_mut::<Rows>();
+                    rows.ids.push(rows.next);
+                    rows.next += 1;
+                },
+            ),
+            button(label("Remove")).on_activate(|world| {
+                let rows = world.resource_mut::<Rows>();
                 if !rows.ids.is_empty() {
                     rows.ids.remove(0);
                 }
             }),
-            button(label("Reverse")).on_click(|world| {
-                world.get_mut::<Rows>().ids.reverse()
+            button(label("Reverse")).on_activate(|world| {
+                world.resource_mut::<Rows>().ids.reverse()
             }),
         )),
         each(
@@ -70,18 +73,18 @@ fn item(id: u32) -> impl View<Web, Monokai> {
     row((
         row((
             frame()
-                .padding(Pad::all(5.0))
+                .padding(UiRect::all(px(5.0)))
                 .radius(5.0)
                 .fill(DOTS[id as usize % DOTS.len()]),
             label(format!("Row {id}")),
         ))
-        .align(Align::Center)
+        .align(AlignItems::Center)
         .gap(10.0),
         label(format!("#{id:03}")).tone(Tone::Dim).size(12.0),
     ))
-    .align(Align::Center)
-    .justify(Justify::Between)
-    .padding(Pad::new(14.0, 10.0))
+    .align(AlignItems::Center)
+    .justify(JustifyContent::SpaceBetween)
+    .padding(UiRect::axes(px(14.0), px(10.0)))
     .radius(8.0)
     .fill(Color::hex(0x2d2a2e))
     .border(1.0)
@@ -99,7 +102,7 @@ impl EachDemo {
     #[wasm_bindgen(constructor)]
     pub fn new(container: HtmlElement) -> EachDemo {
         let mut ui = Ui::new(container, Monokai);
-        ui.world.insert(Rows {
+        ui.world.insert_resource(Rows {
             ids: vec![1, 2, 3],
             next: 4,
         });

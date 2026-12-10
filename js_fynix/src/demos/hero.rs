@@ -14,14 +14,15 @@ use web_sys::HtmlElement;
 
 use crate::backend::{Hovered, Pressed, Web, World, resource};
 use crate::elements::{
-    Align, Color, Frame, FrameProps, Justify, Pad, Tone, frame, label,
+    AlignItems, Color, Frame, FrameProps, JustifyContent, Tone,
+    UiRect, frame, label, px,
 };
 use crate::tokens::{
     Candy, Monokai, MotionTokens, Paper, SpacingTokens,
     SurfaceTokens, TextTokens,
 };
 use crate::ui::{Ui, delta};
-use crate::views::{Button, ClickExt, button, column, row};
+use crate::views::{BehaviorExt, Button, button, column, row};
 
 /// One of the site's three themes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,10 +125,6 @@ impl SurfaceTokens for Live {
         self.look().base().accent()
     }
 
-    fn critical(&self) -> Color {
-        self.look().base().critical()
-    }
-
     fn border(&self) -> Color {
         self.look().base().border()
     }
@@ -167,7 +164,10 @@ fn look<T>(
 
 /// A small round mark in `color`.
 fn dot(color: Color) -> impl View<Web, Live> {
-    frame().padding(Pad::all(4.0)).radius(4.0).fill(color)
+    frame()
+        .padding(UiRect::all(px(4.0)))
+        .radius(4.0)
+        .fill(color)
 }
 
 /// One passed check: a mark, its name and how long it took.
@@ -177,12 +177,12 @@ fn check(
 ) -> impl View<Web, Live> {
     row((
         row((dot(Color::hex(0xa9dc76)), label(name)))
-            .align(Align::Center),
+            .align(AlignItems::Center),
         label(took).tone(Tone::Dim).size(12.0),
     ))
-    .align(Align::Center)
-    .justify(Justify::Between)
-    .padding(look(|l| Pad::new(l.pad() * 1.4, l.pad())))
+    .align(AlignItems::Center)
+    .justify(JustifyContent::SpaceBetween)
+    .padding(look(|l| UiRect::axes(px(l.pad() * 1.4), px(l.pad()))))
     .radius(look(|l| l.radius()))
     .fill(look(|l| l.base().fill()))
 }
@@ -195,11 +195,11 @@ fn card() -> impl View<Web, Live> {
                 dot(Color::hex(0xfc9867)),
                 label("fynix.voxell.dev"),
             ))
-            .align(Align::Center),
+            .align(AlignItems::Center),
             label("Ready").tone(Tone::Accent).bold(true).size(12.0),
         ))
-        .align(Align::Center)
-        .justify(Justify::Between),
+        .align(AlignItems::Center)
+        .justify(JustifyContent::SpaceBetween),
         column((
             label("Ship the new site").bold(true).size(20.0),
             label("Three checks passed.").tone(Tone::Dim),
@@ -225,11 +225,11 @@ fn card() -> impl View<Web, Live> {
                 |l| l.base().accent().lighten(0.18),
             ),
         ))
-        .justify(Justify::End),
+        .justify(JustifyContent::End),
     ))
     .fill(look(|l| l.base().panel()))
     .radius(look(|l| l.radius() * 1.6))
-    .padding(look(|l| Pad::all(l.gap() * 2.0)))
+    .padding(look(|l| UiRect::all(px(l.gap() * 2.0))))
     .gap(look(|l| l.gap() * 1.5))
     .border(1.0)
     .border_color(look(|l| l.base().border()))
@@ -248,7 +248,9 @@ fn live_button<C: View<Web, Live>>(
     button
         .fill(look(rest))
         .radius(look(|l| l.radius()))
-        .padding(look(|l| Pad::new(l.pad() * 1.6, l.pad())))
+        .padding(look(|l| {
+            UiRect::axes(px(l.pad() * 1.6), px(l.pad()))
+        }))
         .when_in::<Hovered, _>(move |cx: &mut Cx<'_, Web, Live>| {
             cx.root(|cx| {
                 cx.set::<Frame>(move |f, _| f.fill(look(hover)))
@@ -290,7 +292,9 @@ fn skin_button(skin: Skin) -> impl View<Web, Live> {
             }
         },
     )
-    .on_click(move |world| world.get_mut::<Look>().skin = skin)
+    .on_activate(move |world| {
+        world.resource_mut::<Look>().skin = skin
+    })
 }
 
 /// A switch's button: outlined in the accent while it is on.
@@ -316,7 +320,7 @@ fn switch(
         |l| l.base().fill(),
         |l| l.base().hover(),
     )
-    .on_click(move |world| flip(world.get_mut::<Look>()))
+    .on_activate(move |world| flip(world.resource_mut::<Look>()))
 }
 
 /// The controls: the three skins, then the two switches.
@@ -334,9 +338,9 @@ fn controls() -> impl View<Web, Live> {
         ))
         .gap(4.0),
     ))
-    .justify(Justify::Between)
-    .align(Align::Center)
-    .padding(look(|l| Pad::all(l.gap())))
+    .justify(JustifyContent::SpaceBetween)
+    .align(AlignItems::Center)
+    .padding(look(|l| UiRect::all(px(l.gap()))))
     .radius(look(|l| l.radius() * 1.6))
     .fill(look(|l| l.base().panel()))
     .border(1.0)
@@ -363,7 +367,7 @@ impl HeroDemo {
         };
         let live = Live(Arc::new(Mutex::new(start)));
         let mut ui = Ui::new(container, live.clone());
-        ui.world.insert(start);
+        ui.world.insert_resource(start);
         ui.mount(
             column((card(), controls()))
                 .gap(14.0)
@@ -377,7 +381,7 @@ impl HeroDemo {
     }
 
     pub fn frame(&mut self, dt_ms: f64, reduced_motion: bool) {
-        let look = *self.ui.world.get::<Look>();
+        let look = *self.ui.world.resource::<Look>();
         if look != self.shown {
             *self.live.0.lock().expect("an unpoisoned look") = look;
             self.shown = look;
@@ -388,7 +392,7 @@ impl HeroDemo {
 
     /// Moves to the next skin, for the page to show them off.
     pub fn next_skin(&mut self) {
-        let look = self.ui.world.get_mut::<Look>();
+        let look = self.ui.world.resource_mut::<Look>();
         let at = Skin::ALL.iter().position(|s| *s == look.skin);
         look.skin =
             Skin::ALL[(at.unwrap_or(0) + 1) % Skin::ALL.len()];

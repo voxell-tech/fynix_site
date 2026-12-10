@@ -40,27 +40,45 @@
   // The docs sidebar, in reading order: what previous/next walk.
   chapters: (
     (
-      title: "Choose a Backend",
+      title: "Get started",
       items: (
-        (title: "Overview", href: "/docs/"),
-        (title: "Bevy Fynix", href: "/docs/bevy/"),
+        (title: "Introduction", href: "/docs/"),
+        (title: "Quick start", href: "/docs/bevy/"),
       ),
     ),
     (
-      title: "Concepts",
+      title: "Build views",
+      items: (
+        (title: "Views", href: "/docs/concepts/views/"),
+        (title: "Layout", href: "/docs/concepts/layout/"),
+        (title: "State", href: "/docs/concepts/props/"),
+        (title: "Keyed and each", href: "/docs/concepts/dynamic/"),
+      ),
+    ),
+    (
+      title: "Style",
+      items: (
+        (title: "Themes", href: "/docs/concepts/themes/"),
+        (title: "Set and show rules", href: "/docs/concepts/rules/"),
+        (title: "State rules", href: "/docs/concepts/states/"),
+        (title: "Motion", href: "/docs/concepts/motion/"),
+        (title: "Styles", href: "/docs/concepts/styling/"),
+      ),
+    ),
+    (
+      title: "Built-in views",
+      items: (
+        (title: "Text and icons", href: "/docs/views/text/"),
+        (title: "Controls", href: "/docs/views/controls/"),
+        (title: "Menus and popups", href: "/docs/views/menus/"),
+        (title: "Lists and docks", href: "/docs/views/lists/"),
+      ),
+    ),
+    (
+      title: "Other engines",
       items: (
         (title: "Elements", href: "/docs/concepts/elements/"),
-        (title: "Tokens and Themes", href: "/docs/concepts/themes/"),
-        (title: "Set and Show Rules", href: "/docs/concepts/rules/"),
-        (title: "State Rules", href: "/docs/concepts/states/"),
-        (title: "Views", href: "/docs/concepts/views/"),
-        (title: "Styling", href: "/docs/concepts/styling/"),
-      ),
-    ),
-    (
-      title: "Advanced",
-      items: (
-        (title: "Building a UI Framework", href: "/docs/advanced/"),
+        (title: "Build a backend", href: "/docs/advanced/"),
       ),
     ),
   ),

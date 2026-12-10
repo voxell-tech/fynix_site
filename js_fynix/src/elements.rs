@@ -40,6 +40,10 @@ impl Color {
         )
     }
 
+    pub const fn srgb_u8(r: u8, g: u8, b: u8) -> Self {
+        Self::rgba(r, g, b, 1.0)
+    }
+
     pub const fn alpha(self, a: f32) -> Self {
         Self { a, ..self }
     }
@@ -99,7 +103,7 @@ pub enum Tone {
 
 /// Which way a frame lays its children out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Direction {
+pub enum FlexDirection {
     Row,
     #[default]
     Column,
@@ -107,7 +111,8 @@ pub enum Direction {
 
 /// Where children sit across the frame's direction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Align {
+pub enum AlignItems {
+    Start,
     Center,
     #[default]
     Stretch,
@@ -115,33 +120,68 @@ pub enum Align {
 
 /// Where children sit along the frame's direction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Justify {
+pub enum JustifyContent {
     #[default]
     Start,
     Center,
     End,
-    Between,
+    SpaceBetween,
+}
+
+/// A length.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Val {
+    /// Whatever the layout makes it.
+    #[default]
+    Auto,
+    Px(f32),
+}
+
+impl Val {
+    const fn pixels(self) -> f32 {
+        match self {
+            Val::Auto => 0.0,
+            Val::Px(value) => value,
+        }
+    }
+
+    fn css(self) -> String {
+        match self {
+            Val::Auto => "auto".into(),
+            Val::Px(value) => css_px(value),
+        }
+    }
+}
+
+pub fn px(value: f32) -> Val {
+    Val::Px(value)
 }
 
 /// Padding across (`x`) and down (`y`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Pad {
+pub struct UiRect {
     pub x: f32,
     pub y: f32,
 }
 
-impl Pad {
-    pub const fn new(x: f32, y: f32) -> Self {
-        Self { x, y }
+impl UiRect {
+    pub const fn axes(x: Val, y: Val) -> Self {
+        Self {
+            x: x.pixels(),
+            y: y.pixels(),
+        }
     }
 
-    pub const fn all(all: f32) -> Self {
-        Self { x: all, y: all }
+    pub const fn all(all: Val) -> Self {
+        Self {
+            x: all.pixels(),
+            y: all.pixels(),
+        }
     }
 }
 
-fn blend_pad(from: &Pad, to: &Pad, t: f32) -> Pad {
-    Pad {
+fn blend_pad(from: &UiRect, to: &UiRect, t: f32) -> UiRect {
+    UiRect {
         x: blend_f32(&from.x, &to.x, t),
         y: blend_f32(&from.y, &to.y, t),
     }
@@ -194,16 +234,20 @@ fn prepare_label(world: &mut World, node: Node) {
 #[element(backend = Web, theme = SpacingTokens, prepare = prepare_frame)]
 pub struct Frame {
     #[elem(patch = PatchDirection)]
-    pub direction: Prop<Direction>,
+    pub direction: Prop<FlexDirection>,
     /// Between children. The theme's gap when unset.
     #[elem(default = theme.gap(), patch = PatchGap, blend = blend_f32)]
     pub gap: Prop<f32>,
     #[elem(patch = PatchPadding, blend = blend_pad)]
-    pub padding: Prop<Pad>,
+    pub padding: Prop<UiRect>,
     #[elem(patch = PatchAlign)]
-    pub align: Prop<Align>,
+    pub align: Prop<AlignItems>,
     #[elem(patch = PatchJustify)]
-    pub justify: Prop<Justify>,
+    pub justify: Prop<JustifyContent>,
+    #[elem(patch = PatchWidth)]
+    pub width: Prop<Val>,
+    #[elem(patch = PatchHeight)]
+    pub height: Prop<Val>,
     /// How much of the free space it takes, none when unset.
     #[elem(patch = PatchGrow)]
     pub grow: Prop<f32>,
@@ -258,7 +302,7 @@ macro_rules! patch {
     };
 }
 
-fn px(value: f32) -> String {
+fn css_px(value: f32) -> String {
     format!("{value}px")
 }
 
@@ -273,7 +317,7 @@ impl Patch<Web, String> for PatchText {
 }
 
 patch!(PatchTextSize, f32, |style, v| style
-    .set_property("font-size", &px(*v)));
+    .set_property("font-size", &css_px(*v)));
 patch!(PatchInk, Color, |style, v| style
     .set_property("color", &v.css()));
 patch!(PatchBold, bool, |style, v| style
@@ -282,40 +326,47 @@ patch!(PatchOpacity, f32, |style, v| style
     .set_property("opacity", &v.to_string()));
 patch!(PatchScale, f32, |style, v| style
     .set_property("transform", &format!("scale({v})")));
-patch!(PatchDirection, Direction, |style, v| style.set_property(
-    "flex-direction",
-    match v {
-        Direction::Row => "row",
-        Direction::Column => "column",
-    }
-));
-patch!(PatchGap, f32, |style, v| style.set_property("gap", &px(*v)));
-patch!(PatchPadding, Pad, |style, v| style
+patch!(PatchDirection, FlexDirection, |style, v| style
+    .set_property(
+        "flex-direction",
+        match v {
+            FlexDirection::Row => "row",
+            FlexDirection::Column => "column",
+        }
+    ));
+patch!(PatchGap, f32, |style, v| style
+    .set_property("gap", &css_px(*v)));
+patch!(PatchPadding, UiRect, |style, v| style
     .set_property("padding", &format!("{}px {}px", v.y, v.x)));
-patch!(PatchAlign, Align, |style, v| style.set_property(
+patch!(PatchAlign, AlignItems, |style, v| style.set_property(
     "align-items",
     match v {
-        Align::Center => "center",
-        Align::Stretch => "stretch",
+        AlignItems::Start => "flex-start",
+        AlignItems::Center => "center",
+        AlignItems::Stretch => "stretch",
     }
 ));
-patch!(PatchJustify, Justify, |style, v| style.set_property(
+patch!(PatchJustify, JustifyContent, |style, v| style.set_property(
     "justify-content",
     match v {
-        Justify::Start => "flex-start",
-        Justify::Center => "center",
-        Justify::End => "flex-end",
-        Justify::Between => "space-between",
+        JustifyContent::Start => "flex-start",
+        JustifyContent::Center => "center",
+        JustifyContent::End => "flex-end",
+        JustifyContent::SpaceBetween => "space-between",
     }
 ));
+patch!(PatchWidth, Val, |style, v| style
+    .set_property("width", &v.css()));
+patch!(PatchHeight, Val, |style, v| style
+    .set_property("height", &v.css()));
 patch!(PatchGrow, f32, |style, v| style
     .set_property("flex-grow", &v.to_string()));
 patch!(PatchFill, Color, |style, v| style
     .set_property("background-color", &v.css()));
 patch!(PatchRadius, f32, |style, v| style
-    .set_property("border-radius", &px(*v)));
+    .set_property("border-radius", &css_px(*v)));
 patch!(PatchBorder, f32, |style, v| style
-    .set_property("border-width", &px(*v)));
+    .set_property("border-width", &css_px(*v)));
 patch!(PatchBorderColor, Color, |style, v| style
     .set_property("border-color", &v.css()));
 patch!(PatchShadow, f32, |style, v| style.set_property(

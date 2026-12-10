@@ -1,84 +1,67 @@
 #import "@tola/source:0.0.0": tola-meta
-#import "/components/demo.typ": live-demo
+#import "/components/demo.typ": example, region
+#import "/components/visuals.typ": tree
 
 #tola-meta((
   title: "Views",
-  summary: "Elements, composites and wrappers, keyed and each for dynamic structure, and transitions.",
+  summary: "A view is a value that builds nodes. Elements, composites and wrappers, and how to write your own.",
   layout: "docs",
 ))
 
 = Views
 
-A view is a struct that owns its props. There are three kinds:
+A view is a value that builds nodes. Write one as a function that
+returns `impl View<Bevy, MyTheme>`, and call it like any other
+function.
 
-- *Elements* map to one node each, and the backend writes their props:
-  `Label`, `Frame`, `Icon`.
-- *Composites* are built from other views: `row`, `column`, `button`,
-  `foldable`. Their parts are ordinary views, so rules apply to them.
-- *Wrappers* add behaviour to any view: `.when(..)`,
-  `.transition(..)`, `.rules(..)`, `.on_activate(..)`.
+#example("stats")
 
-A set rule for `Label` therefore applies to the label inside a
-`button` the same way it applies to a standalone label.
+`row` and `column` take a tuple or a `Vec` of views.
 
-== Dynamic Structure
+== Kinds of view
 
-Most of a tree is fixed, and only its props change. `keyed` and `each`
-build and drop subtrees as the world changes, and keep every view whose
-key is unchanged.
-
-`keyed` rebuilds its view when the key changes:
-
-```rust
-keyed(resource::<Screen, _>(|screen| *screen), |screen| {
-    match screen {
-        Screen::Overview => label("Overview").boxed(),
-        Screen::Details => label("Details").boxed(),
-    }
-})
-.within(column(()))
-```
-
-`each` builds one view per item. The second argument returns each
-item's key:
-
-```rust
-each(
-    resource::<Rows, _>(|rows| rows.ids.clone()),
-    |id| *id,
-    |id| {
-        label(format!("Row {id}"))
-            .appear(hidden)
-            .transition(MyTheme::expand)
-            .boxed()
-    },
-)
-.presence(MyTheme::expand)
-.within(column(()).gap(4.0))
-```
-
-A row whose key is unchanged keeps its node, so a transition in
-progress on it continues across a reorder.
-
-#live-demo(
-  "each-demo",
-  "/js/demos/each.js",
-  caption: [Add, remove and reverse the rows.],
+#table(
+  columns: 3,
+  table.header([Kind], [Builds], [Examples]),
+  [Element], [One node], [`Label`, `Frame`, `Icon`],
+  [Composite], [Other views], [`row`, `button`, `foldable`],
+  [Wrapper], [The view it wraps], [`.rules(..)`, `.when::<S, _>(..)`],
 )
 
-== Transitions
+`button(label("Save"))` is a composite. It builds two elements, so two
+nodes:
 
-`.transition(..)` interpolates a view's prop changes over a `Curve`
-from the theme's `MotionTokens`.
+#tree((
+  (0, [button(..)], "view", [composite]),
+  (1, [Frame], "node", [element, the button's surface]),
+  (2, [Label], "node", [element, the text]),
+))
 
-By default, `keyed` and `each` swap views immediately.
-`.presence(..)` animates the space their children occupy. With
-children that use `.appear(hidden)` and a transition, a removed view
-fades out before its space collapses, and an added view's space
-expands before it fades in.
+Rules match elements, so a rule for `Label` also restyles the label
+inside a button.
 
-== Reduced Motion
+== Props
 
-`Tick::reduced_motion` disables animation: transitions complete
-immediately, and views enter and leave without fading or resizing. In Bevy Fynix,
-the `ReducedMotion` resource sets it.
+Set props with builder methods. A prop you leave unset falls back to a
+rule, then to the theme.
+
+```rust
+label("Title").size(20.0).bold(true)
+```
+
+Composites pass on the props of their root `Frame`, so
+`column(..).gap(8.0)` and `button(..).padding(..)` work. To let callers
+pass a value or a #link("/docs/concepts/props/")[bound prop], take
+`impl Into<Prop<T>>`:
+
+#region("/examples/src/extras.rs", "prop")
+
+== Read the theme
+
+`AnyView::new` gives a view its `Cx`, which holds the theme and the
+world:
+
+#region("/examples/src/extras.rs", "anyview")
+
+`.boxed()` turns any view into an `AnyView`, for match arms that return
+different types.

@@ -1,46 +1,27 @@
 //! One view, three themes.
 
-use fynix::{ScopedExt, View};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
 
 use super::div;
-use crate::backend::Web;
-use crate::elements::{FrameProps, Justify, Tone, label};
-use crate::tokens::{Candy, Monokai, Paper, Theme};
+use crate::tokens::{Candy, Monokai, Paper};
 use crate::ui::{Ui, delta};
-use crate::views::{button, column, ghost, panel, primary, row};
 
-// snippet:start
-/// One card, written once. Its colours, sizes, corners and curves
-/// all come from the theme it is built with.
-fn card<T: Theme>() -> impl View<Web, T> {
-    column((
-        label("Deploy to production").bold(true),
-        label("All checks passed.").tone(Tone::Dim),
-        row((
-            button(label("Later")).rules(ghost),
-            button(label("Deploy")).rules(primary),
-        ))
-        .justify(Justify::End),
-    ))
-    .rules(panel)
-    .transition(T::interact)
+/// [`card`], the docs' example of a view any theme can draw.
+#[allow(private_bounds, unused_imports)]
+mod example {
+    use crate::demos::examples::prelude::*;
+    include!("../../../examples/snippets/card.rs");
+
+    impl AppTheme for crate::tokens::Paper {}
+    impl AppTheme for crate::tokens::Candy {}
+
+    pub fn themed<T: AppTheme + Theme>() -> impl View<Bevy, T> {
+        card::<T>().transition(T::interact)
+    }
 }
 
-/// The same card under three themes.
-fn mount(
-    dark: &mut Ui<Monokai>,
-    light: &mut Ui<Paper>,
-    sweet: &mut Ui<Candy>,
-) {
-    dark.mount(card());
-    light.mount(card());
-    sweet.mount(card());
-}
-// snippet:end
-
-/// [`card`] under [`Monokai`], [`Paper`] and [`Candy`], side by side.
+/// The card under [`Monokai`], [`Paper`] and [`Candy`], side by side.
 #[wasm_bindgen]
 pub struct ThemesDemo {
     dark: Ui<Monokai>,
@@ -60,7 +41,9 @@ impl ThemesDemo {
         let mut dark = Ui::new(pane("Monokai", "fx-dark"), Monokai);
         let mut light = Ui::new(pane("Paper", "fx-light"), Paper);
         let mut sweet = Ui::new(pane("Candy", "fx-candy"), Candy);
-        mount(&mut dark, &mut light, &mut sweet);
+        dark.mount(example::themed());
+        light.mount(example::themed());
+        sweet.mount(example::themed());
         ThemesDemo { dark, light, sweet }
     }
 

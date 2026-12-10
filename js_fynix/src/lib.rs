@@ -9,10 +9,12 @@
 mod backend;
 mod demos;
 mod elements;
+mod style;
 mod tokens;
 mod ui;
 mod views;
 
 pub use demos::{
-    EachDemo, HeroDemo, RulesDemo, StatesDemo, ThemesDemo,
+    EachDemo, ExampleDemo, HeroDemo, RulesDemo, StatesDemo,
+    ThemesDemo,
 };

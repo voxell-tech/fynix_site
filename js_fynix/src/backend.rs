@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use fynix::{Backend, Condition, Signal};
+use fynix::{AnyView, Backend, Condition, Each, Keyed, Signal};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use web_sys::{CssStyleDeclaration, Document, HtmlElement};
@@ -120,13 +120,13 @@ impl World {
     }
 
     /// Adds `resource`, or replaces the one of its type.
-    pub fn insert<R: 'static>(&mut self, resource: R) {
+    pub fn insert_resource<R: 'static>(&mut self, resource: R) {
         let version = self.version::<R>() + 1;
         self.resources
             .insert(TypeId::of::<R>(), (Box::new(resource), version));
     }
 
-    pub fn get<R: 'static>(&self) -> &R {
+    pub fn resource<R: 'static>(&self) -> &R {
         self.resources[&TypeId::of::<R>()]
             .0
             .downcast_ref()
@@ -134,7 +134,7 @@ impl World {
     }
 
     /// The resource `R`, marked changed for every signal reading it.
-    pub fn get_mut<R: 'static>(&mut self) -> &mut R {
+    pub fn resource_mut<R: 'static>(&mut self) -> &mut R {
         let (resource, version) = self
             .resources
             .get_mut(&TypeId::of::<R>())
@@ -574,16 +574,39 @@ impl Condition<Web> for Leaving {
 }
 
 /// A signal reading the resource `R`, re-read whenever it is taken
-/// with [`World::get_mut`].
+/// with [`World::resource_mut`].
 pub fn resource<R: 'static, T>(
     read: impl Fn(&R) -> T + Send + Sync + 'static,
 ) -> Signal<World, T> {
     let mut seen = None;
     Signal::new(
-        move |world: &World| read(world.get::<R>()),
+        move |world: &World| read(world.resource::<R>()),
         move |world: &World| {
             let version = Some(world.version::<R>());
             core::mem::replace(&mut seen, version) != version
         },
     )
+}
+
+/// [`fynix::keyed`], built into [`Web`].
+pub fn keyed<T, K>(
+    key: Signal<World, K>,
+    build: impl Fn(&K) -> AnyView<Web, T> + Send + Sync + 'static,
+) -> Keyed<Web, T, K>
+where
+    K: PartialEq + Clone + Send + Sync + 'static,
+{
+    fynix::keyed(key, build)
+}
+
+/// [`fynix::each`], built into [`Web`].
+pub fn each<T, I, K>(
+    items: Signal<World, Vec<I>>,
+    key: fn(&I) -> K,
+    build: impl Fn(&I) -> AnyView<Web, T> + Send + Sync + 'static,
+) -> Each<Web, T, I, K>
+where
+    K: PartialEq + Clone + Send + Sync + 'static,
+{
+    fynix::each(items, key, build)
 }

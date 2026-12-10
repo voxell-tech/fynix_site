@@ -13,3 +13,4 @@ content/.tola
 /.agents
 /.claude
 /skills-lock.json
+/examples/target
