@@ -85,7 +85,7 @@ snippets! {
     });
     screens: screens(), |w| w.insert_resource(Screen::Overview);
     set_rule: captions(), |_| {};
-    show_rule: log(), |_| {};
+    show_rule: status(), |_| {};
     stats: stats(), |_| {};
     toolbar: column((toolbar(),)).width(px(420.0)), |_| {};
     // Rendered to pictures by this crate.

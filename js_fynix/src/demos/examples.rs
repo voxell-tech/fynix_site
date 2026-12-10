@@ -75,7 +75,7 @@ examples! {
     });
     screens: screens(), |w| w.insert_resource(Screen::Overview);
     set_rule: captions(), |_| {};
-    show_rule: log(), |_| {};
+    show_rule: status(), |_| {};
     stats: stats(), |_| {};
     toolbar: toolbar(), |_| {};
 }

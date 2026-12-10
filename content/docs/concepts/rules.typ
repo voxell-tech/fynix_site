@@ -23,7 +23,8 @@ bundle. Its rules reach the view and everything under it.
 
 == Show rules
 
-A show rule replaces an element with another view.
+A show rule replaces an element with another view. This one puts every
+`Tone::Critical` label in a box.
 
 #example("show_rule")
 

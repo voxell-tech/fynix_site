@@ -1,5 +1,5 @@
 // snippet:start
-fn boxed_errors(cx: &mut Cx<Bevy, MyTheme>) {
+fn boxed_alerts(cx: &mut Cx<Bevy, MyTheme>) {
     cx.show_where::<Label>(
         |label| matches!(label.tone, Prop::Value(Tone::Critical)),
         |label, _| {
@@ -15,14 +15,14 @@ fn boxed_errors(cx: &mut Cx<Bevy, MyTheme>) {
     );
 }
 
-fn log() -> impl View<Bevy, MyTheme> {
+fn status() -> impl View<Bevy, MyTheme> {
     column((
-        label("Compiling fynix v0.0.4"),
-        label("error: expected `;`").tone(Tone::Critical),
-        label("Finished in 1.2s").tone(Tone::Dim),
+        label("Autosave is on"),
+        label("Disk almost full").tone(Tone::Critical),
+        label("Last saved 2 minutes ago").tone(Tone::Dim),
     ))
     .gap(8.0)
     .align(AlignItems::Start)
-    .rules(boxed_errors)
+    .rules(boxed_alerts)
 }
 // snippet:end
